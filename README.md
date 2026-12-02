@@ -22,8 +22,6 @@ Three amendments, one question: what evidence existed before validators were ask
 | [XLS-0065 Single Asset Vault](XLS-0065-secure-dev.md) | **Controls present, sequenced late.** A dedicated audit, a $200k bounty with 131 researchers, an internal red team and formal verification — all against merged code, with the findings arriving as six later amendments. |
 | [XLS-0066 Lending Protocol](XLS-0066-secure-dev.md) | **Controls present, disclosure late.** The largest implementation in the series merged self-merged with zero approvals; the diff-based re-audit trailed the merge; its findings were remediated in releases shipped after the amendment was marked supported. |
 
-The Batch analysis carries an [independently verified accuracy note](XLS-0056-secure-dev.md#verification-note-2026-03-25-accuracy-review): every factual claim checked against primary sources (GitHub API, official XRPL blog).
-
 ### Security Posture and Threat Analysis
 
 - **[How Secure Should the XRPL Be?](XRPL-How-secure-should-it-be.md)** - A narrative executive summary comparing the XRPL's security posture to TradFi infrastructure (Visa, SWIFT, DTCC, NYSE), examining the assets the protocol protects and the governance gap between where it stands and where it needs to be.

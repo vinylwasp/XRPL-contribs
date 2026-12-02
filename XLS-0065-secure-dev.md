@@ -4,8 +4,6 @@
 **Author:** Chris Lethaby
 **Subject:** Public review of the Single Asset Vault amendment's development and validation process, following the withdrawal of lending votes on 1 December 2026
 
-> **Status:** draft for review. Not yet published.
-
 ## Executive summary
 
 This document reviews the publicly visible development, review, testing and activation path for the Single Asset Vault amendment, XLS-0065, in the period running to the withdrawal of validator support on 1 December 2026. It is the second in a series; the first examined the Batch amendment (XLS-0056) after its February 2026 disclosure.

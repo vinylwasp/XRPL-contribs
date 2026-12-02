@@ -92,7 +92,7 @@ Threats to the XRPL come from adversaries with varying levels of sophistication,
 **Motivation:** Large-scale financial theft, strategic disruption.
 **Blockchain examples:** Lazarus Group / TraderTraitor (DPRK), responsible for $6.75B cumulative theft; responsible for Ronin ($625M), Bybit ($1.5B), and numerous supply chain attacks.
 **Relevant techniques:** [T1195.001](https://attack.mitre.org/techniques/T1195/001/)/[.002](https://attack.mitre.org/techniques/T1195/002/) (supply chain), [T1556](https://attack.mitre.org/techniques/T1556/) (modify auth), [T1027](https://attack.mitre.org/techniques/T1027/) (obfuscation), [T1562](https://attack.mitre.org/techniques/T1562/) (impair defenses), [T1557](https://attack.mitre.org/techniques/T1557/) (adversary-in-the-middle).
-**XRPL threat level:** High. The XRPL's $90B+ asset base makes it a prime target. The xrpl.js supply chain attack (April 2025) demonstrated this threat actor tier's interest in the XRPL ecosystem.
+**XRPL threat level:** High. The XRPL's ~$66bn asset base (read 2026-12-02) makes it a prime target. The xrpl.js supply chain attack (April 2025) demonstrated this threat actor tier's interest in the XRPL ecosystem.
 
 ### Tier 4: State-Directed
 

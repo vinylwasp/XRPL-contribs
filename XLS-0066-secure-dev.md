@@ -4,8 +4,6 @@
 **Author:** Chris Lethaby
 **Subject:** Public review of the Lending Protocol amendment's development and validation process, following the withdrawal of lending votes on 1 December 2026
 
-> **Status:** draft for review. Not yet published.
-
 ## Executive summary
 
 This document reviews the publicly visible development, review, testing and activation path for the Lending Protocol amendment, XLS-0066, and its revision `LendingProtocolV1_1`, in the period running to the withdrawal of validator support on 1 December 2026. It is the third in a series: the first examined the Batch amendment (XLS-0056), the second the Single Asset Vault (XLS-0065).

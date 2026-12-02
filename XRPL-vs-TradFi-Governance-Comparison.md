@@ -11,7 +11,7 @@
 
 ## Executive Summary
 
-The XRP Ledger is becoming a production financial services platform. It hosts a native asset ($XRP) with an $80B+ market capitalisation, a regulated stablecoin ($RLUSD) with $1.56B supply, a decentralised exchange (DEX), automated market makers (AMMs), and a growing portfolio of real-world assets (RWAs) including U.S. Treasury tokens, diamond-backed tokens, and MiCA-compliant euro stablecoins. The transaction types, economic activity, and risk profile are functionally equivalent to those found in traditional payments networks, trading platforms, and central securities depositories.
+The XRP Ledger is becoming a production financial services platform. It hosts a native asset ($XRP) with a $59.4bn market capitalisation, a regulated stablecoin ($RLUSD) with $768.8m outstanding on the ledger, a decentralised exchange (DEX), automated market makers (AMMs), and a growing portfolio of real-world assets (RWAs) including U.S. Treasury tokens, diamond-backed tokens, and MiCA-compliant euro stablecoins. The transaction types, economic activity, and risk profile are functionally equivalent to those found in traditional payments networks, trading platforms, and central securities depositories.
 
 Yet the governance model that oversees software changes to this platform bears no structural resemblance to the governance applied to equivalent traditional financial infrastructure. In a regulated financial institution, the path from development to production traverses multiple independent control functions (security teams, change advisory boards, operational risk management, compliance, internal audit, external audit, and regulatory oversight), each with defined accountability, authority to block, and a mandate to challenge. On the XRPL, every one of these functions collapses into a single mechanism: the validator amendment vote.
 
@@ -338,12 +338,12 @@ The following maps each traditional FiServ control function to its XRPL equivale
 | Severity | Count | Characterisation |
 |---|---|---|
 | **Critical** | 13 | Control function entirely absent; no equivalent exists in the XRPL model |
-| **High** | 7 | Control function absent or present only in a degraded form |
+| **High** | 8 | Control function absent or present only in a degraded form |
 | **Moderate** | 2 | Control function exists informally but without governance rigour |
 | **Low** | 1 | Control function exists and is reasonably effective |
 | **Structural** | 2 | Gap is inherent to the decentralised model and cannot be closed by process alone |
 
-Of the 25 control functions assessed, 13 are **entirely absent** in the XRPL model. The XRPL has one control that is reasonably effective (functional testing via CI), two that exist informally, and seven that are present only in a degraded or unevidenced form.
+Of the 26 control functions assessed, 13 are **entirely absent** in the XRPL model. One is reasonably effective (functional testing via CI), two exist informally, eight are present only in a degraded or unevidenced form, and two are structural gaps that no process can close.
 
 ---
 
@@ -393,10 +393,10 @@ These are real strengths. The goal is not to eliminate them but to complement th
 
 The XRPL's risk profile has fundamentally changed. It is no longer just a cryptocurrency network; it is becoming a multi-asset financial platform:
 
-| Asset / Function | Description | Traditional FiServ Equivalent | Approximate Value (Feb 2026) |
+| Asset / Function | Description | Traditional FiServ Equivalent | Approximate Value |
 |---|---|---|---|
-| **$XRP** | Native asset | Settlement asset (like cash in a payment system) | $80B+ market cap |
-| **$RLUSD** | Ripple-issued USD stablecoin, NYDFS-regulated | E-money / payment token (like a prepaid balance) | $1.56B supply |
+| **$XRP** | Native asset | Settlement asset (like cash in a payment system) | $59.4bn market cap (2026-12-02) |
+| **$RLUSD** | Ripple-issued USD stablecoin, NYDFS-regulated | E-money / payment token (like a prepaid balance) | $768.8m on-ledger (2026-12-02) |
 | **EURCV** | Société Générale EUR stablecoin, MiCA-compliant | Regulated e-money | Active on XRPL |
 | **DEX** | On-ledger order book exchange | Trading venue / exchange | Active |
 | **AMMs** | Automated market makers | Liquidity pools / market-making service | Active |
@@ -407,6 +407,8 @@ The XRPL's risk profile has fundamentally changed. It is no longer just a crypto
 | **Escrows** | Time-locked / conditional payments | Escrow / trust services | Active |
 | **Multi-signature accounts** | Shared custody with quorum requirements | Joint accounts / corporate treasury controls | Active |
 | **NFTs** | Non-fungible tokens | Unique digital assets / collectibles | Active |
+
+*Values are February 2026 readings. XRP and RLUSD were re-read on 2026-12-02; the remainder have not been re-based.*
 
 The platform now carries the functional characteristics of:
 
@@ -566,7 +568,7 @@ The XRPL cannot have a CISO, a risk committee, or a regulator. But it can have t
 
 The XRPL's open development model is a structural advantage that traditional FiServ cannot match: anyone can contribute, anyone can challenge, and the entire codebase is publicly auditable. But this advantage is only realised when participation is broad, review is independent, and governance norms prevent concentration from recreating the closed loops that open-source is designed to break. The current concentration of maintainer authority is a transitional state, not a permanent architecture. The governance framework is designed to work in both states, ensuring that whether the contributor base is small or large, the evidence of security scrutiny is produced, published, and available to validators.
 
-**The question is not whether the XRPL should be governed like a bank. It is whether a platform securing $80B+ in assets, regulated stablecoins, and tokenised real-world assets should have governance that produces zero structured security evidence before irreversible protocol changes. The answer, on the evidence of XLS-0056, is clearly no.**
+**The question is not whether the XRPL should be governed like a bank. It is whether a platform securing ~$66bn on-ledger, regulated stablecoins, and tokenised real-world assets should have governance that produces zero structured security evidence before irreversible protocol changes. The answer, on the evidence of XLS-0056, is clearly no.**
 
 ---
 

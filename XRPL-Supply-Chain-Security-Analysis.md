@@ -10,7 +10,7 @@
 
 ## The Problem
 
-The XRPL ecosystem has a software supply chain that runs from developer workstations through GitHub to npm registries to validator nodes to $90B+ in on-ledger assets. In April 2025, an attacker compromised one link in that chain (a single npm maintainer's credentials) and injected a private key exfiltration backdoor into xrpl.js, the official JavaScript library with 135,000+ weekly downloads. The backdoor shipped in 5 npm versions over 12 hours before it was caught by an external security researcher.
+The XRPL ecosystem has a software supply chain that runs from developer workstations through GitHub to npm registries to validator nodes to ~$66bn in on-ledger assets (read 2026-12-02). In April 2025, an attacker compromised one link in that chain (a single npm maintainer's credentials) and injected a private key exfiltration backdoor into xrpl.js, the official JavaScript library with 135,000+ weekly downloads. The backdoor shipped in 5 npm versions over 12 hours before it was caught by an external security researcher.
 
 That incident was the client library chain. The consensus node chain (rippled) has different but equally significant supply chain risks that have not been publicly analysed. This document examines both.
 
@@ -173,7 +173,7 @@ What you can do:
 
 ### rippled (C++ / Conan)
 
-8 runtime dependencies. The critical ones:
+9 runtime dependencies. The critical ones:
 
 | Dependency | Risk | Mitigation |
 |-----------|------|------------|
