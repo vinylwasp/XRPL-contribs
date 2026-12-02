@@ -123,9 +123,9 @@ That paragraph is honest about the *economic* risk. It says nothing about the *i
 
 Source: [XLS-66, section 5](https://xls.xrpl.org/xls/XLS-0066-lending-protocol.html)
 
-Unlike the vault, the lending specification cannot be accused of missing the requirement. XLS-0001 merged on 2 December 2025 and XLS-66 arrived complete on 24 February 2026 with the section present, so it complied in form from its first commit.
+Unlike the vault, the lending specification shows no gap of that kind. XLS-0001 merged on 2 December 2025 and XLS-66 arrived complete on 24 February 2026 with the section present, so it complied in form from its first commit.
 
-The failure here is the interesting one for process design, because compliance made no difference. XLS-0001 §4.3 conditions `Final` on a discussion "deemed sufficient by the reviewers" without defining sufficient, and the process has no review stage to apply the test: §4 removed the `Review` and `Last Call` statuses, and §7.1.2 has editors disclaim judgement of correctness. A paragraph about economic risk therefore passed a gate that was never equipped to ask about implementation risk.
+This is the more instructive case for process design, because compliance made little difference. XLS-0001 §4.3 conditions `Final` on a discussion "deemed sufficient by the reviewers" without defining sufficient, and the process has no review stage to apply the test: §4 removed the `Review` and `Last Call` statuses, and §7.1.2 has editors disclaim judgement of correctness. A paragraph about economic risk therefore passed a gate that was never equipped to ask about implementation risk.
 
 A specification can satisfy the standard completely and still tell a validator nothing they need. That is the argument for a sufficiency checklist with named criteria, and against treating the presence of a section as evidence of its adequacy.
 
@@ -189,7 +189,7 @@ The pull request's own description is the most useful sentence in the record on 
 | L8 | The specification was reconstructed from the code and now states the code is authoritative | 0 |
 | L9 | No threat model and no per-amendment evidence pack were published before voting | 1, 5 |
 | L10 | An accounting invariant was inverted, certifying phantom collateral as correct until a red team found it | 3 |
-| L11 | The mandatory security section was present from the spec's first commit and substantively empty: compliance with §4.3 bought nothing, because §4.3 has no test | 0 |
+| L11 | The mandatory security section was present from the spec's first commit, and substantively narrow: the requirement was met and added little, because §4.3 states no test | 0 |
 
 ## Relationship to the governance framework
 
