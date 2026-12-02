@@ -5,15 +5,13 @@
 **Audience:** XRPL validators, XRP community, ecosystem builders
 **Status:** Discussion
 
-**Update (2026-12-02):** Asset figures re-based, and the argument re-anchored. Every figure that could be re-read is now a dated reading from a single day (2026-12-02) rather than an estimate from an unknown month; the one that could not be re-read is marked as such. The case argues from dependency rather than from market capitalisation. The headline number has fallen by roughly a quarter — XRP's market cap is ~$59bn against ~$87bn in February — while the number of regulated institutions depending on the ledger has risen to 1,700+ across 85+ licences. Amendment-level findings are deliberately excluded from this document: it makes the comparative case, and the amendment-level evidence lives in the companion studies.
-
-**Update (2026-03-25 — retained):** Market figures in the original text reflected mid-February 2026 values. All factual claims in the companion [Batch analysis](XLS-0056-secure-dev.md) have been independently verified against primary sources (GitHub API, official XRPL blog). The [governance proposal](XRPL-Release-Governance.md) has since been rewritten through v3.1; references in this document point at that version.
+**Update (2026-12-02):** Every figure re-read on 2026-12-02 unless marked otherwise. The argument now runs from dependency rather than market capitalisation, because the headline value has fallen by roughly a quarter while the number of regulated institutions depending on the ledger has risen to 1,700+ across 85+ licences. Amendment-level findings are excluded by design: this document makes the comparative case, and the evidence lives in the companion studies.
 
 ---
 
 ## The Question
 
-The XRP Ledger is no longer an experiment. It is a production financial platform securing tens of billions of dollars in assets, processing payments for 300+ financial institutions, and positioning itself as the infrastructure layer for the next generation of global finance.
+The XRP Ledger is no longer an experiment. It is a production financial platform carrying tens of billions of dollars in on-ledger assets, in use across 85+ regulatory licences, and positioning itself as the infrastructure layer for the next generation of global finance.
 
 The question is not whether the XRPL *is* secure. The question is whether it is secure *enough* for what it has become, and what it is becoming.
 
@@ -38,17 +36,13 @@ This document examines what the XRPL protects, what it aspires to become, what o
 | **Other stablecoins** | Growing | — | EURCV (Societe Generale, MiCA-compliant), USDC (Circle, native), XSGD (StraitsX), EUROP, USDB |
 | **DEX and AMM** | ~$47M TVL | Feb 2026, not re-based | 22,000+ AMM pools; native order book DEX |
 
-One row is marked "not re-based", and the marking is deliberate. A figure that has not been checked since February should not be restated as though it had been.
-
 The on-ledger asset value is therefore in the region of **$66bn**: XRP's market cap of $59.4bn plus $7.1bn of tokenised assets, both read on the same day. That is down by roughly a quarter against the ~$90bn this document was originally built around.
 
 The movement that matters is inside the total rather than in it. On the categories this document previously put at ~$2.3bn — real-world assets, excluding stablecoins — the ledger now carries $6.35bn, which is as close to trebled as makes no difference. The speculative float shrank over the same period. So the ledger holds more institution-issued assets and a smaller XRP balance than it did in February, and a value framing cannot see that shift. A count of dependent institutions can.
 
-Every one of those assets (the XRP, the stablecoins, the tokenised treasuries, the diamond certificates, the energy tokens) still depends on the same consensus protocol, the same transaction validation logic, and the same amendment governance process.
+Every one of those assets still depends on the same consensus protocol, the same validation logic and the same amendment governance. That is a dependency, not a market view: $66bn is the **loss exposure** — what would be lost if the protocol failed — while the **dependency measure** is a count of regulated entities whose records, client assets or settlement rest on the ledger. That count has moved the other way, and the rest of this document argues from it rather than from the first.
 
-That last sentence was doing two jobs, and a falling price separates them. $66bn is the **loss exposure** — what would be lost if the protocol failed. It is not the **dependency measure**, which is a count of regulated entities whose records, client assets or settlement rest on the ledger. That count has moved the other way, and the rest of this document argues from it rather than from the first.
-
-Two further properties of the asset base matter to that argument, and the earlier text did not state them. XRP has no issuer, so no entity can freeze it on the ledger — but a custodial exchange can freeze what it custodies, so the property holds only under self-custody. Every other asset is an issuer's liability and carries the issuer's discretion: a token issuer can freeze a trust line, deep-freeze it, freeze every counterparty at once, claw tokens back, restrict who may hold them, and choose whether they may be transferred at all. Those are the controls a regulated issuer is *required* to have. Which is why the requirement in this document lands on the issuer, and why the ledger's job is to make that control surface legible rather than to hold it.
+Two further properties of the asset base matter here. XRP has no issuer, so no entity can freeze it on the ledger — but a custodial exchange can freeze what it custodies, so the property holds only under self-custody. Every other asset is an issuer's liability and carries the issuer's discretion: a token issuer can freeze a trust line, deep-freeze it, freeze every counterparty at once, claw tokens back, restrict who may hold them, and choose whether they may be transferred at all. Those are the controls a regulated issuer is *required* to have. Which is why the requirement in this document lands on the issuer, and why the ledger's job is to make that control surface legible rather than to hold it.
 
 ### The Businesses
 
@@ -89,21 +83,9 @@ The question is whether the security governance matches the ambition.
 
 If the XRPL aspires to compete with SWIFT, Visa, and the DTCC, it is worth understanding how those organisations protect the value they handle.
 
-### Visa
+### Visa, SWIFT, the DTCC and the NYSE
 
-Visa processed $17 trillion in payment volume in FY2025 across 329 billion transactions. It has invested $12-13 billion in technology and cybersecurity over five years. Visa co-authored the PCI DSS standard, operates an active-active multi-stack architecture achieving 99.999% uptime, runs a private bug bounty on HackerOne, and has never suffered a confirmed breach of its core network. Every entity that touches Visa cardholder data must pass an independent PCI QSA audit.
-
-### SWIFT
-
-SWIFT transmits over 47 million financial messages per day, facilitating approximately $150 trillion per year in cross-border payments across 11,000+ institutions. After the 2016 Bangladesh Bank heist exposed endpoint security failures, SWIFT created the Customer Security Programme with 32 mandatory and advisory controls. Every SWIFT member must complete an annual independent security assessment; self-assessment alone is marked non-compliant. SWIFT is overseen by the National Bank of Belgium with cooperative oversight from G10 central banks.
-
-### DTCC
-
-The DTCC holds over $100 trillion in assets under custody and clears up to $13.2 trillion per day in fixed-income securities alone. It is designated a Systemically Important Financial Market Utility under Dodd-Frank, supervised by the SEC, the Federal Reserve, and the CFTC. It publishes quarterly CPMI-IOSCO Principles for FMIs disclosures, maintains a recovery time objective of less than 2 hours and recovery point objective of less than 30 seconds, and conducts periodic full data centre rotation tests. It complies with the 24 CPMI-IOSCO Principles covering risk management, governance, and operational reliability.
-
-### NYSE / ICE
-
-The NYSE is the world's largest stock exchange by listed market capitalisation (~$25 trillion). It operates under SEC Regulation SCI, which mandates annual compliance reviews, penetration testing at least every three years, risk-based system assessments, and immediate SEC notification for any system event. In 2021, a threat actor inserted malicious code into an ICE VPN device. ICE was fined $10 million, not for the breach, but for failing to report it within the required timeframe. The penalty was for the process failure, not the technical failure.
+Visa processed $17 trillion in FY2025 and has spent $12-13 billion on technology and security over five years; it co-authored PCI DSS, and every entity that touches cardholder data must pass an independent QSA audit. SWIFT carries 47 million messages a day and roughly $150 trillion a year across 11,000+ institutions; after the 2016 Bangladesh Bank heist it built the Customer Security Programme, whose 32 controls are assessed annually, with self-assessment alone marked non-compliant. The DTCC holds over $100 trillion in custody, clears up to $13.2 trillion a day in fixed income alone, is designated a Systemically Important Financial Market Utility, runs to a two-hour recovery time objective, and publishes quarterly CPMI-IOSCO disclosures. The NYSE operates under Regulation SCI — annual compliance review, penetration testing at least every three years, immediate SEC notification of any system event — and in 2021 ICE was fined $10 million, not for a breach, but for reporting one late.
 
 ### The Pattern
 
@@ -125,9 +107,7 @@ Every one of these organisations operates under mandatory security frameworks wi
 
 Four examples, all American apart from SWIFT's Belgian incorporation, and the frameworks they answer to are American too. The obligation is not. One non-US operator and three non-US supervisors make the point.
 
-**SIX (Switzerland).** SIX operates the Swiss stock exchange, and it operates Swiss Interbank Clearing — SIC — Switzerland's central payment system, on behalf of and under the supervision of the Swiss National Bank, continuously since 10 June 1987. SIC is designated a systemically important financial market infrastructure, which places it under the CPMI-IOSCO Principles and requires a published disclosure report against them.
-
-Its current change programme is the useful comparison. The SIC estate is being consolidated onto a new platform, SIC5, and the migration is sequenced in public: instant payments went live on SIC5 in August 2024, reaching 78 receiving participants by the end of 2025; the RTGS service extended to weekend operation from April 2025; and the RTGS migration itself is scheduled for November 2026, which SIX describes as the last and most critical milestone. A systemically important payment system moving off a platform it has run for four decades does it as a dated, staged migration, with the new platform proven on a new service first.
+**SIX (Switzerland).** SIX operates the Swiss stock exchange and Swiss Interbank Clearing — SIC, the central payment system — continuously since 1987, under the supervision of the Swiss National Bank and designated systemically important, which places it under the CPMI-IOSCO Principles with a published disclosure report. Its current change programme is the useful comparison: the estate is being consolidated onto SIC5 in public, with instant payments live since August 2024 and the RTGS migration scheduled for November 2026, described by SIX as the last and most critical milestone. A systemically important payment system leaving a platform it has run for four decades does it as a dated, staged migration, with the new platform proven on a new service first.
 
 **The supervisors.** The instruments are national, and they are specific:
 
@@ -173,19 +153,14 @@ What the XRPL lacks is not technical capability. It is security governance: the 
 
 There is a subtler risk, too. Security posture does not only erode through dramatic failures; it erodes incrementally, one amendment at a time, through what might be called *amendment creep*. Each new feature widens the attack surface. Each new transaction type adds authentication paths, state transitions, and edge cases that must be defended in perpetuity. If validators treat amendment votes as routine approvals rather than consequential security decisions, the cumulative effect is a slow, silent weakening of the protocol's defences. Any reduction in the strength of existing security controls should be a deliberate, documented choice, not an unexamined side-effect of enthusiasm for new functionality. Validators hold the only veto in the XRPL's governance model. When they vote to activate an amendment, they are not simply endorsing a feature; they are accepting permanent responsibility for every security consequence that follows. That responsibility deserves the same rigour that a bank regulator applies to a rule change, not a reflexive yes to the latest proposal.
 
-- **No mandatory security framework.** Visa has PCI DSS. SWIFT has CSCF. DTCC has CPMI-IOSCO. NYSE has Regulation SCI. The XRPL has no equivalent framework governing how code changes, security testing, or vulnerability management are conducted.
+- **No mandatory framework.** Visa has PCI DSS, SWIFT has the Customer Security Programme, the DTCC has CPMI-IOSCO, the NYSE has Regulation SCI. The XRPL has nothing equivalent governing how code changes, security testing or vulnerability management are conducted.
 
-- **No independent security assessment.** Every SWIFT member undergoes annual independent assessment. Every Visa processor is audited by a QSA. The XRPL codebase has no mandatory independent security review process. Code reviews occur within a small team of developers.
+- **No independent assessment, and no change management.** Every SWIFT member undergoes annual independent assessment and every Visa processor is audited by a QSA. XRPL amendments move from code merge to validator voting with no mandatory security gate, no risk assessment and no regulatory notification in between.
 
-- **No structured change management.** Production changes at Visa, SWIFT, the DTCC, and the NYSE go through documented, audited processes with risk assessment, independent review, and regulatory notification. XRPL amendments go from code merge to validator voting with no mandatory security gate in between.
+- **No incident reporting or resilience testing.** ICE was fined $10 million for reporting an incident late. The XRPL's disclosures are voluntary and ad hoc. The DTCC rotates entire data centres and the NYSE runs annual industry-wide recovery tests; the XRPL has no structured resilience programme.
 
-- **No mandatory incident reporting.** ICE was fined $10 million for reporting a security incident late. The XRPL has no equivalent requirement. Vulnerability disclosures are voluntary and ad-hoc.
+- **No threat modelling, and no security investment at comparable scale.** None of the organisations above would ship a major feature without a threat model. Visa alone spent $12-13 billion on technology and security over five years; the total invested in the XRPL protocol is orders of magnitude smaller.
 
-- **No coordinated resilience testing.** The DTCC rotates entire data centres. NYSE coordinates annual industry-wide disaster recovery tests. The XRPL has no structured resilience testing programme.
-
-- **No formal threat modelling.** None of the TradFi organisations listed above would ship a major feature without a threat model. The XRPL's amendment process has no threat modelling requirement.
-
-- **No security investment at comparable scale.** Visa alone has spent $12-13 billion on technology and security over five years. While the XRPL's open-source model amortises some costs, the total security investment in the protocol is orders of magnitude smaller.
 
 ---
 
@@ -237,12 +212,7 @@ This does not mean the XRPL needs to replicate a bank's organisational structure
 
 But decentralisation is not a substitute for security governance. The XRPL can be decentralised *and* have:
 
-- **A mandatory security evidence pack** for amendments entering validator voting, including threat models, adversarial test results, independent review attestations
-- **Structured testnet validation** with amendment-scoped bug bounties before code reaches the mainnet voting window
-- **Independent security review** of consensus-critical code by parties outside the feature development team
-- **A defined threat modelling process** for protocol changes, open to community participation
-- **Formal incident disclosure requirements** with defined timelines
-- **Coordinated resilience testing** for the validator network
+A mandatory evidence pack for amendments entering voting, with threat models and adversarial test results; structured testnet validation with amendment-scoped bounties; independent review of consensus-critical code; a defined threat-modelling process open to the community; disclosure requirements with timelines; and coordinated resilience testing for the validator network.
 
 Each of these is specified, with the evidence artefact it requires and the published practice it implements, in the [governance proposal](XRPL-Release-Governance.md): v3.1's seven gates, from Gate 0 (specification security considerations) through Gate 5 (validator evidence) to Gate 6 (post-activation monitoring), anchored to NIST SSDF, OWASP SAMM, the NCSC's eight principles, CISA Secure by Design and SLSA, and mapped clause by clause onto the standards process it either satisfies or fills. The list above is the summary; the gates are the mechanism.
 

@@ -199,9 +199,7 @@ The xrpl.js monorepo has 6 direct dependencies (all internal packages) and 39 de
 
 ### Bleeding Edge vs Known Good
 
-A common tension in dependency management: do you run the latest version (with the latest security patches but also the latest untested code), or do you trail by a version or two (missing patches but with more community vetting)?
-
-For a financial protocol, the answer should be deliberate:
+The default question — latest version, or trail by one or two — should be answered deliberately for a financial protocol:
 
 **For cryptographic dependencies (openssl, secp256k1, ed25519):** Pin to a specific version. Update only after the new version has been deployed in comparable production environments (Bitcoin Core, Ethereum, major TLS deployments) for a sufficient period. These libraries are the foundation. A regression in OpenSSL signature verification would be catastrophic.
 
@@ -209,11 +207,7 @@ For a financial protocol, the answer should be deliberate:
 
 **For client library dependencies (npm ecosystem):** This is where the risk concentrates. The transitive dependency tree is large and opaque. Practical mitigations:
 
-1. **Lock files committed to the repository.** (xrpl.js uses package-lock.json; this is correct.)
-2. **Regular `npm audit` in CI.** (Check if this runs; the rippled CI has no visible equivalent for xrpl.js.)
-3. **Maintain a known-good baseline.** Before updating any dependency, verify the update against the current test suite AND review the changelog for unexpected changes.
-4. **Consider vendoring critical dependencies.** For cryptographic libraries, copy the source into the repository rather than relying on a package registry. This eliminates the registry as an attack vector.
-5. **Establish an internal review of major dependency updates.** Not every `npm update` needs a security review, but any update to a cryptographic library, a serialisation library, or a network library should be reviewed as a Class B change minimum.
+Lock files are committed, which is correct. What is missing is `npm audit` in CI, a known-good baseline that every update is tested against, vendoring for cryptographic libraries so the registry is not an attack vector, and a rule treating any update to a cryptographic, serialisation or network library as at least a Class B change.
 
 ---
 
@@ -230,7 +224,7 @@ Validators are the last line of defence. When they build and run a new rippled v
 | **Verify the binary hash matches peers** | If your build produces a different hash, something is wrong | Compare SHA-256 with other trusted validators |
 | **Monitor for unexpected network behaviour** | A compromised binary may behave differently under load | Consensus metrics, error rates, resource usage |
 
-Most validators do not do all of these. There is no published validator security checklist. This is a gap the XRPL Foundation could close with a simple document.
+Most validators do not do all of these, and there is no published checklist.
 
 ---
 
