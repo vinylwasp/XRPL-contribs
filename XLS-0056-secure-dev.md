@@ -375,4 +375,3 @@ The practical standard should be:
 > No consensus amendment should enter mainnet voting until its trust boundaries, authorization invariants, adversarial tests, and security review status are visible to validator operators.
 
 That standard would not eliminate bugs. But it would make it much less likely that a critical authentication bypass reaches the final activation window before being discovered.
-no custom SAST rules are checked in, and (d) the vulnerability was not caught by any automated tooling, public or private, over an 8-month window. The conclusion (that no effective security SAST covered this feature) holds regardless of whether private tooling exists.

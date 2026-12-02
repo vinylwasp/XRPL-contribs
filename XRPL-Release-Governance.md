@@ -72,7 +72,7 @@ These six terms carry the whole framework. v2.0 used them without defining them.
 
 ## Why This Exists
 
-On 19 February 2026, an external researcher found a critical authentication bypass in the Batch amendment (XLS-0056) during the validator voting window, one vote from irreversible mainnet activation. The bug was a `return tesSUCCESS` instead of `continue` in a signer validation loop, a textbook CWE-305 that had survived 8 months in the codebase, two PRs, and functional testing on devnet. No threat model existed. No adversarial tests were written. No independent security reviewer looked at it. The amendment nearly activated on a ledger securing $80B+ in assets.
+On 19 February 2026, an external researcher found a critical authentication bypass in the Batch amendment (XLS-0056) during the validator voting window, one vote from irreversible mainnet activation. The bug was a `return tesSUCCESS` instead of `continue` in a signer validation loop, a textbook CWE-305 that had survived 8 months in the codebase, two PRs, and functional testing on devnet. No threat model existed. No adversarial tests were written. No independent security reviewer looked at it. The amendment nearly activated on a ledger securing ~$66bn on-ledger (read 2026-12-02).
 
 The [detailed analysis](https://github.com/vinylwasp/XRPL-contribs/blob/main/XLS-0056-secure-dev.md) is published separately. This document proposes what should change.
 
@@ -464,7 +464,7 @@ Every control in this framework assessed against the Batch amendment's actual de
 | Post-activation monitoring † | 6 | Absent | High |
 | Parent/child dependency rule † | — | Not applicable (no fix amendments existed) | n/a |
 
-**12 Critical, 5 High.** The amendment reached validator voting (one vote from irreversible activation) without passing any gate.
+**12 Critical, 7 High.** The amendment reached validator voting (one vote from irreversible activation) without passing any gate.
 
 ---
 
