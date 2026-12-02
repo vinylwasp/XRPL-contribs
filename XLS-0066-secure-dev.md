@@ -115,13 +115,27 @@ Source: [xrpld 3.1.0 release notes](https://xrpl.org/blog/2026/rippled-3.1.0)
 
 ## What is not publicly visible
 
-### No public threat model
+### A security section that satisfies the letter
 
 No threat model for the lending protocol has been published. XLS-66's security section is a single paragraph stating that the protocol makes strong trust assumptions between depositors, brokers and borrowers, that it offers no on-chain protection against default, and that participants must do their own due diligence.
 
 That paragraph is honest about the *economic* risk. It says nothing about the *implementation* risk: who may create a broker, what a pseudo-account may own, how cover moves on default, what happens when the vault's asset is frozen mid-loan.
 
 Source: [XLS-66, section 5](https://xls.xrpl.org/xls/XLS-0066-lending-protocol.html)
+
+Unlike the vault, the lending specification cannot be accused of missing the requirement. XLS-0001 merged on 2 December 2025 and XLS-66 arrived complete on 24 February 2026 with the section present, so it complied in form from its first commit.
+
+The failure here is the interesting one for process design, because compliance made no difference. XLS-0001 §4.3 conditions `Final` on a discussion "deemed sufficient by the reviewers" without defining sufficient, and the process has no review stage to apply the test: §4 removed the `Review` and `Last Call` statuses, and §7.1.2 has editors disclaim judgement of correctness. A paragraph about economic risk therefore passed a gate that was never equipped to ask about implementation risk.
+
+A specification can satisfy the standard completely and still tell a validator nothing they need. That is the argument for a sufficiency checklist with named criteria, and against treating the presence of a section as evidence of its adequacy.
+
+### Patch documents gained their security sections retroactively
+
+Every fix-amendment document in XLS-66 now carries its own `Security Considerations` section, as XLS-0001 §4.4.4.6 requires of patch documents. All of them acquired it on 25 November 2026, when the specification was restructured into nested patches.
+
+An auditor reading the current tree sees a complete security record for `fixCleanup3_1_3` through `fixCleanup3_4_0`. That record did not exist when those amendments shipped, and it did not exist when the parent entered its countdown.
+
+Source: [XLS-66 patch history, updated 2026-11-25](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0066-lending-protocol)
 
 ### No cross-object invariant schedule
 
@@ -175,6 +189,7 @@ The pull request's own description is the most useful sentence in the record on 
 | L8 | The specification was reconstructed from the code and now states the code is authoritative | 0 |
 | L9 | No threat model and no per-amendment evidence pack were published before voting | 1, 5 |
 | L10 | An accounting invariant was inverted, certifying phantom collateral as correct until a red team found it | 3 |
+| L11 | The mandatory security section was present from the spec's first commit and substantively empty: compliance with §4.3 bought nothing, because §4.3 has no test | 0 |
 
 ## Relationship to the governance framework
 
@@ -186,6 +201,7 @@ Each finding maps to a gate in [XRPL Amendment Security Governance v3.0](./XRPL-
 - L6 and L7 are Gate 2: the rules exist in CONTRIBUTING and were not enforced.
 - L8 is Gate 0's normative-status question in its sharpest form, since the specification now says the code is authoritative.
 - L9 is Gate 5: no pack, and no named signatory.
+- L11 is the counter-example the rest of the framework needs: the section existed, the requirement was met, and the validator was still uninformed. It is why Gate 0 proposes criteria rather than a template.
 
 ## Recommendations
 
