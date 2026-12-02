@@ -44,8 +44,6 @@ By the taxonomy in the companion governance document, this is a Class A-adjacent
 
 ## What the public record shows was done well
 
-Before the criticism, the credit.
-
 ### Two third-party engagements, including a diff-based re-audit
 
 XRPL Foundation engaged Halborn for a focused assessment of the lending system from 21 July to 5 August 2025. It produced 13 findings: four critical, one high (recorded as not applicable), four medium and four low. The scope covered all modules implementing or interacting with lending — Loan, Vault, LoanBroker and batch helpers.
@@ -191,7 +189,7 @@ The pull request's own description is the most useful sentence in the record on 
 
 ## Relationship to the governance framework
 
-Each finding maps to a gate in [XRPL Amendment Security Governance v3.0](./XRPL-Release-Governance.md):
+Each finding maps to a gate in [XRPL Amendment Security Governance](XRPL-Release-Governance.md) v3.1:
 
 - L1, L5 and L10 are Gate 1 and Gate 3 failures: the missing artefact is a cross-object invariant schedule, and the missing practice is verification of the verifier — invariants themselves need adversarial review.
 - L4 is the Gate 3 waiver gap. Risk acceptance is legitimate; an unrecorded one is not.
