@@ -6,13 +6,23 @@ I have held XRP since 2017 and have been a quiet member of the community ever si
 
 When the XLS-0056 Batch vulnerability dropped in February 2026 (an authentication bypass one validator vote from going live on mainnet), I read the PRs, recognised the patterns, and decided to contribute rather than just observe. Self-merges on security-critical code, closed review loops, no threat model, no adversarial test cases: these are solved problems in every regulated exchange I have worked at. The XRPL just has not adopted them yet.
 
+The December 2026 withdrawal of the lending votes widened the question. Those amendments had been audited, hunted, fuzzed, independently tested and formally modelled, and they still had to be pulled two weeks into an activation countdown. So the problem is not only that a process is missing. It is that a process can exist, produce real findings, and still deliver them too late to be a gate. That distinction runs through the case studies below.
+
 These documents are offered in the spirit of the XRPL itself: open, transparent, and available for anyone to fork, challenge, or improve. If even one self-merge gets blocked or one threat model gets written because of this, it was worth the effort.
 
 ## Documents
 
-### Case Study
+### Case Studies
 
-- **[XLS-0056 Batch Amendment: Security SDLC Analysis](XLS-0056-secure-dev.md)** - A detailed walkthrough of what went wrong in the Batch amendment development process, citing specific PRs, review behaviours, and the static analysis posture. Every factual claim has been [independently verified](https://github.com/vinylwasp/XRPL-contribs/blob/main/XLS-0056-secure-dev.md#verification-note-2026-03-25-accuracy-review) against primary sources (GitHub API, official XRPL blog).
+Three amendments, one question: what evidence existed before validators were asked to vote? Each document reviews the public record only, and each closes by mapping its findings to the gates in the governance proposal.
+
+| Amendment | What the case shows |
+|---|---|
+| [XLS-0056 Batch](XLS-0056-secure-dev.md) | **Controls absent.** No threat model, no adversarial signer matrix, no pre-voting security gate. A critical authentication bypass survived eight months, CI, coverage and devnet. |
+| [XLS-0065 Single Asset Vault](XLS-0065-secure-dev.md) | **Controls present, sequenced late.** A dedicated audit, a $200k bounty with 131 researchers, an internal red team and formal verification — all against merged code, with the findings arriving as six later amendments. |
+| [XLS-0066 Lending Protocol](XLS-0066-secure-dev.md) | **Controls present, disclosure late.** The largest implementation in the series merged self-merged with zero approvals; the diff-based re-audit trailed the merge; its findings were remediated in releases shipped after the amendment was marked supported. |
+
+The Batch analysis carries an [independently verified accuracy note](XLS-0056-secure-dev.md#verification-note-2026-03-25-accuracy-review): every factual claim checked against primary sources (GitHub API, official XRPL blog).
 
 ### Security Posture and Threat Analysis
 
@@ -26,13 +36,15 @@ These documents are offered in the spirit of the XRPL itself: open, transparent,
 
 ### Governance
 
-- **[XRPL Amendment Security Governance](XRPL-Release-Governance.md)** - Six gates for amendments, from specification to validator voting. Designed for XRPL's unique architecture (maintainer-built code, validator-governed activation). Acknowledges existing processes (CONTRIBUTING.md, SECURITY.md, Discussion #5379) and proposes incremental additions. Community proposal, not a mandate.
+- **[XRPL Amendment Security Governance](XRPL-Release-Governance.md)** - **v3.1.** Seven gates for amendments, from specification through validator voting to the twelve months after activation. Every gate is anchored twice: to a published practice clause (NIST SSDF v1.1, OWASP SAMM, the NCSC's eight secure development principles, CISA Secure by Design, ENISA's supply chain guidance and SLSA v1.2), and to the clause of [XLS-0001](https://xls.xrpl.org/xls/XLS-0001-xls-process.html) it either satisfies or fills. The document carries a clause-level conformance matrix and a gate-by-gate mapping to the standards process, rather than a list of framework names. Designed for XRPL's unique architecture (maintainer-built code, validator-governed activation), and for the fact that amendments now form a parent/child graph. Community proposal, not a mandate.
 
 - **[XRPL vs TradFi Governance Comparison](XRPL-vs-TradFi-Governance-Comparison.md)** - A structured comparison of XRPL amendment governance against release and change management practices at Visa, SWIFT, the DTCC, and NYSE/ICE.
 
 ## Context
 
 These are a mix of analysis, threat modelling, and one concrete governance proposal. None are mandates. They represent my personal assessment based on publicly available information: PRs, amendment discussions, vulnerability disclosures, the `rippled` repository's CI pipeline, GitHub Discussions, and protocol documentation. I am not a `rippled` contributor, I do not have access to internal processes or communications, and there may be context I am missing that would change parts of this analysis. If something here is wrong, I would genuinely like to know.
+
+Where a case study relies on something that is not public — the defects found by formal verification in November 2026, for instance — it says so rather than inferring. The absence of a public artefact is not proof that no work happened; it is proof that a validator could not have seen it.
 
 The XRPL has earned its place in the financial system through technical innovation and a decade of reliable operation. The community of developers, validators, and contributors who built it deserve credit for that. These documents address process gaps, not people.
 
@@ -43,4 +55,4 @@ If you want to discuss any of this, disagree with something, or point out where 
 - X: [@vinylwasp](https://x.com/vinylwasp)
 - LinkedIn: [Chris Lethaby](https://www.linkedin.com/in/chris-lethaby-3875251/)
 
-*Chris Lethaby (Vinylwasp), March 2026*
+*Chris Lethaby (Vinylwasp), March 2026 · updated December 2026*
