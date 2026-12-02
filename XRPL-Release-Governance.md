@@ -1,10 +1,56 @@
 # XRPL Amendment Security Governance
 
-**Version:** 2.0
-**Date:** 2026-03-25
-**Author:** Chris Lethaby (Vinylwasp), with Claude Opus
+**Version:** 3.0
+**Date:** 2026-12-02
+**Author:** Chris Lethaby (Vinylwasp), with Claude Opus and Hermes Agent
 **Status:** Community proposal
-**Scope:** Amendment lifecycle from specification to validator activation
+**Scope:** Amendment lifecycle from specification to validator activation, and the twelve months after
+
+---
+
+## Revision History
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0 | 2026-02 | First draft after the XLS-0056 Batch finding. Six gates, gap analysis, adoption roadmap. |
+| 2.0 | 2026-03-25 | Rewritten from first principles. Added change classification, separation of duties, XLS-0056 gap analysis, standards alignment table, relationship to Discussion #5379. |
+| 3.0 | 2026-12-02 | Conformance revision. Every gate bound to a published practice clause; Gate 6 added; dependency and waiver rules added; evidence pack made a precondition; standards table replaced with a clause-level conformance matrix; roadmap re-cut by consent required. Written against the XLS-65/66 lending record, which exercised none of the v2.0 gates. |
+
+### What changed in 3.0, and why
+
+| Ref | Change | Gate | Basis |
+|-----|--------|------|-------|
+| R1 | Amendment dependency rule: no countdown while a fixing amendment is unreleased or unvoted | new | SSDF RV.2.2; ENISA §3.4 *(inference — see note)* |
+| R2 | Evidence pack becomes a precondition on the `Supported` transition, not a Gate 5 summary | 5 → 2 | CISA SbD principles 1–2; SSDF PS.3.1, PS.3.2 |
+| R3 | Verification gate: published property list, scope statement, re-verification of closed findings | 3 | SSDF PW.8.1, PW.8.2; SAMM Security Testing |
+| R4 | Invariant schedule required alongside the threat model | 1 | SSDF PW.1.1; SAMM Threat Assessment, Security Requirements |
+| R5 | Waiver policy and enumerated waiver register for disabled invariants | 3, 6 | SSDF RV.2.1, RV.2.2; SAMM Policy and Compliance |
+| R6 | Separation of duties expressed as repository configuration, not policy | 2 | NCSC: Protect your code repository; SSDF PW.7.1, PW.7.2 |
+| R7 | Gate 4 tests deployed behaviour; bounty impact taxonomy annex; soak required | 4 | NCSC: Continually test your security; ENISA §3.5 |
+| R8 | Engagement volume thresholds demoted to floors; closure rule added | 3, 4 | SSDF PW.8.2, RV.2.2; SAMM Security Testing |
+| R9 | Named owner and signed artefact per gate; public conformance statement | all | CISA SbD; SSDF PO.1.1 |
+| R10 | Specification normative before implementation, or state that code is normative | 0 | SSDF PW.1.1, PW.2.1; SAMM Security Requirements |
+| R11 | New Gate 6: post-activation monitoring, telemetry and reversal plan | new | SSDF RV.3.1, RV.3.3; NCSC: Plan for security flaws |
+| R12 | Standards Alignment table rebuilt against current versions, with clause-level mapping | all | SLSA v1.2; SSDF scope |
+
+Removed in 3.0: the v2.0 Standards Alignment table (wrong practice IDs, retired SLSA version, three standards missing); the "pilot full Gate 4" framing; the use of engagement counts as a sufficiency test; "N/A" cells.
+
+*(Inference note for R1: no published framework governs versioned amendment graphs. The rule is inferred from SSDF RV.2.2 — plan and implement a risk response, and record risk acceptance explicitly — and from ENISA's placement of vulnerability handling before delivery. It is marked as an inference so it is not mistaken for an explicit requirement.)*
+
+---
+
+## Definitions
+
+These six terms carry the whole framework. v2.0 used them without defining them.
+
+| Term | Meaning |
+|------|---------|
+| **Class A amendment** | Consensus, cryptographic or authentication change. Receives every gate. |
+| **Evidence pack** | The per-amendment artefact a validator reads before voting. Contents fixed by Gate 5. |
+| **Invariant** | A state property that must hold after every transaction (e.g. vault assets equal shares × price within one unit). Distinct from a test: a test checks one input, an invariant constrains all of them. |
+| **Waiver** | A time-bounded, owned, published decision to disable or downgrade a consensus-critical check. |
+| **Supported transition** | The change that moves an amendment from "in the binary" to "available to vote on" (`Supported::no` → `Supported::yes`). |
+| **Signoff** | A named individual accepting the artefact for a gate, with a date. Not a team, not a label. |
 
 ---
 
@@ -14,7 +60,17 @@ On 19 February 2026, an external researcher found a critical authentication bypa
 
 The [detailed analysis](https://github.com/vinylwasp/XRPL-contribs/blob/main/XLS-0056-secure-dev.md) is published separately. This document proposes what should change.
 
-This is a community proposal, not a mandate. XRPL is an open-source project with diverse contributors: Ripple engineers, external developers like @dangell7 (Transia-RnD), community validators (Anodos Labs, Alloy Networks), the XRPL Foundation, wallet teams, and independent researchers. Any governance framework must work for all of them.
+### Second case: the lending amendments (December 2026)
+
+Version 2.0 was written from the Batch finding. The XLS-65 Single Asset Vault and XLS-66 Lending Protocol supply a second, cleaner case, because this time the work was done and still failed to be governable.
+
+Between February 2025 and November 2026 those amendments received two third-party audit engagements plus a diff-based re-audit, a $200,000 bounty programme with 131 researchers and 94 valid findings, an internal AI red team, multi-week fuzzing, two rounds of independent community testing, and a Lean 4 formal-verification programme. The final verification round found defects in November 2026, after both amendments had entered their activation countdown; the votes were withdrawn on 1 December 2026, voiding activation dates of 9 and 11 December.
+
+Two things about that record matter here. First, the controls existed — the failure was sequencing and disclosure, not absence. Second, the amendments now have children: four fix amendments activated while the parents they fix never did, and the parents were allowed to count down regardless. Neither problem is addressed by six gates drawn as a line, which is what v3.0 changes.
+
+The evidence for this section is the public record: the [RippleX process account](https://dev.to/ripplexdev/the-road-toward-mainnet-a-security-first-approach-to-xrpl-lending-protocol-3bn6), the [Halborn re-audit](https://www.halborn.com/audits/ripple/lending-protocol-re-audit-2769d2), the [Immunefi programme](https://immunefi.com/audit-competition/xrpl-ripple-attackathon/scope/), the [xrpld 3.3.0 notes](https://xrpl.org/blog/2026/xrpld-3.3.0), and the [withdrawal](https://x.com/XRPLOperations/status/2127809412936925343).
+
+This is a community proposal, not a mandate. XRPL is an open-source project with diverse contributors: Ripple engineers, external developers like @dangell7 (Transia-RnD), community validators (Anodos Labs, Alloy Networks), the XRPL Foundation, wallet teams, and independent researchers. Any governance framework must work for all of them. v3.0 does not change that status.
 
 ---
 
@@ -22,7 +78,7 @@ This is a community proposal, not a mandate. XRPL is an open-source project with
 
 Before proposing changes, acknowledge what exists:
 
-- **CONTRIBUTING.md** defines a clear branch model (develop/release/master), PR expectations, XLS requirements for amendments, and code style standards
+- **CONTRIBUTING.md** defines a clear branch model (develop/release/master), PR expectations, XLS requirements for amendments, and code style standards — including a two-approval rule
 - **SECURITY.md** defines a responsible disclosure process with 24-hour triage SLA and a Ripple-sponsored bug bounty
 - **clang-tidy** runs on every PR and daily against develop/release branches
 - **QE labels** (`QE test required`, `QE test desired`, `QE signed off`) exist for quality engineering triage
@@ -31,6 +87,8 @@ Before proposing changes, acknowledge what exists:
 - **Code coverage** is tracked on PRs via Codecov
 
 The gap is not tooling or process structure. It is security-specific process: no threat modelling, no adversarial testing requirement, no security review role, no structured evidence for validators, and no gate between "code merged" and "amendment enters voting."
+
+One correction to the previous version: CONTRIBUTING.md already requires approvals from at least two reviewers. The rule exists and was not applied to the lending implementation. A policy that is not enforced is itself a finding, which is why Gate 2 in v3.0 is written as repository configuration rather than as policy.
 
 ---
 
@@ -46,19 +104,23 @@ XRPL amendments are unique in software:
 
 4. **Diverse contributors.** The Batch amendment's primary author (@dangell7) is an external contributor from Transia-RnD. The fix PR was by a Ripple core developer (@ximinez). The spec update was by another core developer (@mvadari). The bug was found by an external researcher (Pranamya Keshkamat) and an AI tool (Cantina Apex). The development community is not a single team with a single process.
 
+5. **Amendments form a graph, not a list.** Defects found after release are fixed by further amendments, which require their own supermajority. The parent can be counting down while its fix is a draft. v2.0 assumed one amendment, one lifecycle; reality is a tree with parents, children and siblings, and no rule governing their order.
+
 Any governance framework must respect these realities.
 
 ---
 
-## Proposal: Six Gates for Amendments
+## Proposal: Seven Gates for Amendments
 
-Six checkpoints from specification to validator voting. Each gate defines what evidence must exist. The gates apply to **amendment code** (consensus-affecting changes). Non-amendment changes (bug fixes, refactors, dependency updates) continue with the existing PR review process.
+Seven checkpoints from specification to validator voting and beyond. Each gate defines what evidence must exist and which published practice it implements. The gates apply to **amendment code** (consensus-affecting changes). Non-amendment changes continue with the existing PR review process, except where Change Classification escalates them.
 
 ```
-XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──> Validator
-  Draft       Model     Review                    Validation   Evidence
- (Gate 0)   (Gate 1)  (Gate 2)    (Gate 3)       (Gate 4)    (Gate 5)
+XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──> Validator ──> Post-activation
+  Draft       Model     Review                    Validation   Evidence      Monitoring
+ (Gate 0)   (Gate 1)  (Gate 2)    (Gate 3)       (Gate 4)    (Gate 5)       (Gate 6)
 ```
+
+**Normative order.** Gates are numbered, but only some are strictly ordered: 0 and 1 precede code; 2 precedes merge; 3 and 4 precede the `Supported` transition; 5 is a precondition on that transition; 6 begins at activation. R1 adds one ordering rule across amendments, below.
 
 ### Gate 0: Specification includes security considerations
 
@@ -68,11 +130,15 @@ XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──
 - Authentication and authorisation model (who can do what, and how is it verified)
 - Abuse scenarios the author has considered
 
-**What this would have caught:** The Batch spec defined ~15 preflight failure conditions but had no security considerations section. The inner/outer transaction authentication boundary (who validates inner transaction signers, and what happens when validation short-circuits) was never formally described.
+**New in 3.0 — normative status.** The specification either merges before the implementation and is normative for behaviour, with deviations recorded as amendments to the specification; or the project states plainly that the code is normative and the specification is descriptive documentation, in which case Gate 0 becomes a design-review gate rather than a specification gate. What is not acceptable is a specification reconstructed from the implementation while still reading as normative.
+
+**What this would have caught:** The Batch spec defined ~15 preflight failure conditions but had no security considerations section. The inner/outer transaction authentication boundary (who validates inner transaction signers, and what happens when validation short-circuits) was never formally described. The lending case adds the inverse failure: both XLS-65 and XLS-66 were rewritten "from code" in November 2026, ten months after the implementation shipped, so the specification could not have constrained it.
 
 **How to implement:** Add a section template to the XLS specification format in XRPL-Standards. Spec reviewers check for it before approving.
 
-**Effort:** Low. Template addition + reviewer awareness.
+**Basis:** SSDF PO.1.1 (identify and document security requirements for processes and infrastructure; maintain over time); SSDF PW.2.1 (design reviewed by qualified people not involved in the design); SAMM Design / Security Requirements; ENISA SR-2 (product security requirements).
+
+**Effort:** Low, plus the political cost of settling normative status.
 
 ### Gate 1: Threat model exists and is open to community contribution
 
@@ -82,43 +148,65 @@ Anyone can contribute: security researchers, competing implementation teams, aca
 
 The threat model uses any recognised methodology (STRIDE, attack trees, misuse cases) applied to the trust boundaries identified in Gate 0. It must include "evil user stories" written from the attacker's perspective.
 
+**New in 3.0 — invariant schedule.** Gate 1 produces two artefacts, not one. The second is an invariant schedule: the state properties that must hold after every transaction, written so each can be tested and, where feasible, proved. A threat model alone finds the authorisation half of the defect space; arithmetic and bookkeeping defects only appear when the required state properties are written down.
+
+The lending case is the argument. The defects that survived three audits were not authentication failures: an inverted cover rate accepted, an `AssetsMaximum` cap bypassed through interest accrual, phantom collateral in an accounting invariant, and share conversions rounded to nearest so one depositor could dilute the others. None of those is a STRIDE output; all of them are invariant violations.
+
 **What this would have caught:** "As an attacker, I submit a Batch where the first BatchSigner controls a non-existent account, followed by signers for victim accounts with forged signatures." This is the exact vulnerability that shipped. It is a natural output of STRIDE spoofing analysis on the signer validation loop.
 
-**How to implement:** Publish a threat model template. The spec author or a designated facilitator initiates the process. Community contributions are tracked in the public document. The XRPL Foundation or Ripple could offer small grants ($500-$1,000) for substantive threat model contributions.
+**How to implement:** Publish a threat model template and an invariant schedule template. The spec author or a designated facilitator initiates the process. Community contributions are tracked in the public document. The XRPL Foundation or Ripple could offer small grants ($500-$1,000) for substantive threat model contributions.
 
-**Effort:** Medium. Process design, template, community coordination.
+**Basis:** SSDF PW.1.1 (use risk modelling — threat modelling, attack modelling or attack surface mapping — to assess security risk); SAMM Design / Threat Assessment (streams: Application Risk Profile, Threat Modeling); SAMM Design / Security Requirements; ENISA SR-1 (threat model).
+
+**Effort:** Medium. Process design, two templates, community coordination.
 
 ### Gate 2: Code review with separation of duties
 
 **What changes:** For amendment PRs:
 
-1. **No self-merge.** The PR author cannot merge their own PR. *(XLS-0056: PR #6069 was authored and merged by @ximinez.)*
+1. **No self-merge.** The PR author cannot merge their own PR. *(XLS-0056: PR #6069 was authored and merged by @ximinez. Lending: PR #5270, 18,785 additions, authored and merged by the same developer, no approving review.)*
 2. **At least one independent reviewer.** For consensus-affecting code, at least one reviewer must be outside the immediate feature team. *(XLS-0056: all Batch PRs were reviewed within a closed loop of three developers.)*
-3. **Formal approval required.** GitHub "Approved" status (not just "Commented") before merge. *(XLS-0056: PR #5060 was merged with all 4 reviewers in COMMENTED status.)*
+3. **Formal approval required.** GitHub "Approved" status (not just "Commented") before merge. *(XLS-0056: PR #5060 was merged with all 4 reviewers in COMMENTED status. The lending implementation merged with zero APPROVED reviews.)*
 4. **Reviewer concerns block merge.** Unresolved concerns must be documented and addressed. *(XLS-0056: @dangell7's "This doesn't seem right" was not resolved before merge.)*
 
-**How to implement:** GitHub branch protection rules on `develop`. These are repository settings, not code changes. Discussion #5379 already proposes branch model changes; this adds review requirements.
+**New in 3.0 — enforcement.** These four rules are repository configuration, not maintainer policy. Branch protection on the default and release branches requires two approving reviews, blocks self-merge, and blocks merge with an unresolved change request for any PR labelled `amendment`. A rule that exists only in a document has already been tested: CONTRIBUTING.md required two approvals and the lending implementation merged without one.
 
-**Effort:** Low. GitHub configuration + maintainer policy.
+**New in 3.0 — the supported transition.** The change that flips an amendment to `Supported::yes` is a separate change class with its own required review. It may not be labelled trivial, and it may not be merged by its author. In the lending case this transition was a three-line PR, self-merged, labelled trivial — and it, not the implementation PR, is what put the amendment in front of validators.
+
+**How to implement:** GitHub branch protection and rulesets on `develop` and `release`. Discussion #5379 already proposes branch model changes; this adds review requirements.
+
+**Basis:** NCSC, Protect your code repository ("All code is reviewed before it is merged into the master version of the code repository. Extra care is taken if these code changes were submitted by an individual outside the development team."); SSDF PW.7.1 (determine code review and/or analysis approach); SSDF PW.7.2 (perform review against secure coding standards; record and triage all issues); SAMM Implementation / Secure Build.
+
+**Effort:** Low. GitHub configuration.
 
 ### Gate 3: Adversarial testing, not just functional testing
 
 **What changes:** Amendment PRs must include:
 
-- **Adversarial test cases** derived from the threat model (Gate 1). These test what an attacker would try, not what the feature should do.
+- **Adversarial test cases** derived from the threat model (Gate 1) and the invariant schedule. These test what an attacker would try and what the ledger must never allow, not what the feature should do.
 - **Static analysis** using security-focused tooling (Semgrep, CodeQL, or equivalent) in addition to the existing clang-tidy. Custom rules for authentication/authorisation patterns are particularly valuable.
 - **Combinatorial edge-case coverage** for state spaces identified in the threat model.
 
 Code coverage alone is insufficient. PR #5060 had 94% patch coverage. The vulnerable code was executed. The logic was wrong.
 
+**New in 3.0 — verification as a distinct activity.** For Class A amendments, add machine-checked verification of the Gate 1 invariant schedule, with three requirements: the property list is published *before* the implementation merges; the artefact states what was modelled, what was mechanically bridged to the implementation, what was assumed and what remains unproved; and every finding marked fixed is re-verified against the release candidate before the evidence pack is published. A model of a component is not the component, and the scope statement is what stops a reader assuming otherwise.
+
+**New in 3.0 — waivers.** Disabling, or downgrading to log-only, any invariant that guards a consensus-critical path requires a published waiver naming the invariant, the reason, the compensating control, the owner and an expiry no later than the next minor release. Waivers are enumerated in a register published with each release and reproduced in the evidence pack. A waiver past its expiry blocks the release.
+
+The lending case again: the transaction-invariant framework was disabled for a performance regression in June 2026, with the logic commented out rather than reverted, appeared as one line in the 3.3.0 release notes, and enforcement returned only in pieces months later.
+
+**New in 3.0 — closure rule.** The gate is passed when every critical and high finding is either fixed with a re-verification artefact or risk-accepted in public by a named individual with a stated rationale and an expiry. Finding counts are floors, never the sufficiency test.
+
 **What this would have caught:** A test matrix of {existent account, non-existent account} x {valid key, invalid key} x {first signer, middle signer, last signer} produces 18 cases. The bug triggers on any test with a non-existent matching-key signer followed by any other signer.
 
 **How to implement:**
 - Add a security SAST tool to CI (CodeQL via GitHub Actions is free for open-source). This complements clang-tidy, which catches code quality issues but not authentication logic flaws.
-- Publish an adversarial test template for amendment PRs.
-- The existing `QE test required` label could be extended to `Security test required` for amendment PRs.
+- Publish adversarial test and invariant schedule templates for amendment PRs.
+- Extend the existing `QE test required` label to `Security test required` for amendment PRs.
 
-**Effort:** Medium. CI configuration, initial triage, template, reviewer training.
+**Basis:** SSDF PW.8.1 (determine whether executable testing is warranted and which types); SSDF PW.8.2 (scope the testing, design the tests, perform the testing, and document the results, including recording and triaging all discovered issues); SAMM Verification / Security Testing (streams: Scalable Baseline, Deep Understanding); NCSC, Continually test your security; ENISA SVV-1 (security requirements testing). Waiver clause: SSDF RV.2.1 and RV.2.2 (analyse the weakness; plan and implement the response, including documented risk acceptance); SAMM Governance / Policy and Compliance.
+
+**Effort:** Medium to High. CI configuration, templates, proof work, reviewer training.
 
 ### Gate 4: Testnet validation with independent scrutiny
 
@@ -142,22 +230,28 @@ Code coverage alone is insufficient. PR #5060 had 94% patch coverage. The vulner
 
 Alternatively, create a dedicated "staging net" (similar to Ethereum's Sepolia) for pre-activation testing. This is higher effort but provides a clean separation.
 
-**What this would have caught:** The Batch vulnerability was exploitable on devnet for 4-8 months. A single adversarial transaction would have triggered it. The Anodos Labs testing on devnet was functional only (and declared the amendment "technically sound and ready for mainnet"). No adversarial transactions were submitted by anyone.
+**New in 3.0 — the programme must test deployed behaviour.** A Gate 4 programme publishes three things alongside its scope: an impact taxonomy mapped to the risk classes this amendment introduces; the deployment under test, with the amendment force-enabled; and the soak duration. A source-code competition may satisfy the code-review portion of this gate but may not satisfy the deployed-behaviour portion.
 
-**Evidence of independent engagement is critical.** "We ran a bounty and nobody submitted" is not evidence of security. It is evidence of non-engagement. The gate should require affirmative evidence that independent parties actively tested the amendment:
+The lending bounty is the cautionary case, not because it was poor but because it was large. It ran against a 35,498-line source snapshot and closed before the implementation merged. Its impact taxonomy was fund-loss shaped — ten impacts framed around theft, permanent freezing and unclaimed yield, with the low end defined as griefing "with no economic damage" — and 23 of 94 valid findings were advisory "insights". It produced 131 researchers and could not have found the rounding defect that stopped the launch, because nothing in its taxonomy created a home for it.
+
+**What this would have caught:** The Batch vulnerability was exploitable on devnet for 4-8 months. A single adversarial transaction would have triggered it. The Anodos Labs testing on devnet was functional only (and declared the amendment "technically sound and ready for mainnet"). No adversarial transactions were submitted by anyone. In the lending case the same shape recurs: independent testing happened, but after the mainnet release.
+
+**Evidence of independent engagement is critical.** "We ran a bounty and nobody submitted" is not evidence of security. It is evidence of non-engagement. The gate requires affirmative evidence that independent parties actively tested the amendment:
 
 - Minimum 5 unique researchers registered or submitted reports
 - At least 2 independent testing reports
 - At least 1 security researcher attestation
 
-When engagement thresholds are not met, extend the bounty period, increase rewards, and document the outcome honestly.
+These are floors, not sufficiency tests. When engagement thresholds are not met, extend the bounty period, increase rewards, and document the outcome honestly. When they are exceeded — as they were by an order of magnitude in the lending case — that is still not evidence that the risk classes were covered.
 
 **Bug bounty economics:** The existing Ripple-sponsored bug bounty (SECURITY.md) covers rippled and client libraries. For amendment-scoped bounties:
 
-- Scope derived from the Gate 1 threat model
+- Scope derived from the Gate 1 threat model and invariant schedule
 - Reward tiers from informational ($500) to critical ($100,000+)
 - An "informational / participation" tier incentivises researchers to engage and document their methodology even when they find nothing
 - Funding source: Ripple, XRPL Foundation, or community grants (this needs ecosystem buy-in)
+
+**Basis:** SSDF PW.8.2 (scope and design the testing; document and triage results); NCSC, Continually test your security ("Specialist penetration & vulnerability testing has been scoped to cover key components of specific concern to the business."); ENISA section 3.5 (quality of products and practices for suppliers and service providers).
 
 **Effort:** High. Process design, bounty programme, community coordination, infrastructure.
 
@@ -165,39 +259,79 @@ When engagement thresholds are not met, extend the bounty period, increase rewar
 
 **What changes:** When an amendment enters the validator voting window, a structured evidence pack is published alongside it:
 
-- **Security attestation summary:** What the amendment does, what security analysis was performed, what threats were identified and mitigated, what residual risks exist
-- **Threat model:** The full community-contributed threat model from Gate 1
-- **Testnet validation summary:** Soak period, bounty engagement, findings, resolution status
+- **Security attestation summary:** What the amendment does, what security analysis was performed, what threats were identified and mitigated, what residual risks exist, and who signed each gate
+- **Threat model and invariant schedule:** The full community-contributed artefacts from Gate 1
+- **Verification statement:** What was proved, by what method, what was modelled and bridged, and what remains unproved
+- **Testnet validation summary:** Soak period, bounty engagement, impact taxonomy, findings, resolution status
+- **Waiver register:** Every disabled or downgraded check, with owner and expiry
 - **Validator guidance:** What to test on your own infrastructure, what to monitor after activation, how to disable if issues are found
 
 This is not a centralised approval gate. Validator voting is sovereign. This gate ensures validators have the information they need to make an informed decision. When a validator votes YES, they can point to the evidence pack and say "I reviewed this." When they vote NO, they can point to specific gaps.
 
-**What this would have changed:** Validators voting on the Batch amendment had no structured security information. No threat model. No testnet validation summary. No bounty results. They were voting based on the spec, the code, and community sentiment. The evidence pack gives them something concrete.
+**Changed in 3.0 — the pack is a precondition, not a summary.** The pack's schema is published before it is first used, each earlier gate produces an input into that schema, and the pack must exist and be linked from the release notes **before** the `Supported` transition. As drafted in v2.0 the pack summarised gates that had already been passed, which made it the softest artefact in the chain and, in the lending case, one that was never produced.
 
-**How to implement:** Publish evidence packs in the XRPL-Standards repository alongside XLS specs. Announce through validator communication channels.
+**What this would have changed:** Validators voting on the Batch amendment had no structured security information. No threat model. No testnet validation summary. No bounty results. They were voting based on the spec, the code, and community sentiment. The lending validators were in the same position nine months later: a spec, release notes and a blog post, with the audit and retrospection arriving months after voting opened.
 
-**Effort:** Low per amendment (once the process exists). Medium to establish the process.
+**How to implement:** Publish evidence packs in the XRPL-Standards repository alongside XLS specs. Announce through validator communication channels. Generate the pack from the gate artefacts rather than writing it fresh.
+
+**Basis:** CISA et al., Secure by Design (take ownership of customer security outcomes; embrace radical transparency and accountability, demonstrated to customers and the public); SSDF PS.3.1 (securely archive the necessary files and supporting data, including integrity and provenance information, for each release); SSDF PS.3.2 (collect, safeguard, maintain and share provenance data, preferably in standards-based formats); SAMM Governance / Policy and Compliance.
+
+**Effort:** Low per amendment once the schema exists. Medium to establish it.
+
+### Gate 6: Post-activation monitoring and reversal plan
+
+**New in 3.0.** v2.0 ended at the vote. But an amendment is irreversible, so the period after activation is where residual risk actually lands, and it was the one phase with no control at all.
+
+**What changes:** Before activation, the evidence pack states:
+
+- The telemetry that will confirm the amendment is behaving as specified
+- The anomaly thresholds that trigger review, and who is called
+- The supersession plan if a defect is found — what the follow-up amendment would change, and what the interim mitigation is
+- The named owner for the twelve months after activation
+
+For twelve months after activation the amendment owner reports incidents and near-misses to the validator community on a fixed cadence. A defect found in that window is treated as a disclosure event under SECURITY.md, not as an ordinary bug fix, and the root cause is reviewed for the class rather than the instance.
+
+**Why this is not optional:** the lending launch was stopped by a control that ran late — formal verification, in its final round, after the countdown had begun. That outcome was better than activation, but it depended on someone running the check rather than on a rule requiring it. Gate 6 is the rule for the period when there is no longer a vote to withdraw.
+
+**Basis:** SSDF RV.3.1 (analyse identified vulnerabilities to determine their root causes); SSDF RV.3.3 (review the software for similar vulnerabilities to eradicate a class of vulnerabilities); NCSC, Plan for security flaws (a clear disclosure process; a regular feed of vulnerability information about the technologies you depend on); ENISA section 3.4 (vulnerability handling); CISA et al., Secure by Design.
+
+**Effort:** Medium. Telemetry design, an owner rota, a reporting cadence.
+
+---
+
+## Amendment Dependencies
+
+**New in 3.0.** An amendment must not hold, or enter, a voting countdown while any amendment that changes its behaviour is unreleased, in draft, or unvoted. Where such an amendment exists the parent is marked blocked in the amendment metadata, and the block is stated in the release notes.
+
+This is not an additional gate; it is an ordering rule across amendments, and it sits between Gate 3 and Gate 4.
+
+The lending case is the whole argument. `fixCleanup3_1_3` through `fixCleanup3_4_0` activated while `SingleAssetVault` and `LendingProtocol` never did; `fixCleanup3_5_0` is a draft and `fixCleanup3_6_0` an open pull request. The parents were nonetheless permitted to count down to activation dates of 9 and 11 December, with the fixes outstanding. The votes were withdrawn rather than the rule being applied.
+
+*Basis: SSDF RV.2.2 (plan and implement risk responses, including documented risk acceptance) and ENISA section 3.4 (vulnerability handling before delivery) — an inference from principle, not an explicit clause in any framework.*
 
 ---
 
 ## Change Classification
 
-Not every change needs all six gates. Amendments get the full treatment. Other changes get proportional scrutiny:
+Not every change needs all seven gates. Amendments get the full treatment. Other changes get proportional scrutiny:
 
 | Class | Description | Required Gates |
 |-------|-------------|---------------|
-| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 6 |
-| **B. Protocol / Ledger State** | New ledger objects, protocol fields, serialisation, network messages | 0, 1 (scoped), 2, 3, 4, 5 |
+| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 7 |
+| **B. Protocol / Ledger State** | New ledger objects, protocol fields, serialisation, network messages | 0, 1 (scoped), 2, 3, 4, 5, 6 |
 | **C. Client / Integration** | SDK changes, tooling, documentation | 0, 2, 3 |
 | **D. Maintenance** | Bug fixes, dependency updates, refactoring | 2, 3 |
+| **F. Security-affecting fix** *(new in 3.0)* | Any change that alters validation, accounting, authorisation or freeze behaviour of an existing amendment, including fix amendments | Inherits the parent's class; never below B |
 
 The PR author proposes a classification. A maintainer (not the author) confirms it. If a Class C/D change touches consensus-critical paths (`src/ripple/app/tx/`, `src/ripple/consensus/`, `src/ripple/protocol/`), it escalates to Class B minimum. Any change modifying authentication/signing logic is Class A.
+
+Class F exists because the loophole is real: a fix amendment is a bug fix by intent and an amendment by effect. In the lending case the security-relevant work moved through six fix amendments, each a small diff carrying a large behavioural consequence, and none of them was routed as a security change.
 
 ---
 
 ## Separation of Duties
 
-Four rules for amendment PRs. Non-negotiable.
+Four rules for amendment PRs. Non-negotiable, and enforced by the repository rather than by this document.
 
 | Rule | What it prevents | XLS-0056 violation |
 |------|-----------------|-------------------|
@@ -206,13 +340,15 @@ Four rules for amendment PRs. Non-negotiable.
 | Formal approval before merge | Implicit sign-off | PR #5060: 29 reviews, all COMMENTED, zero APPROVED |
 | Unresolved concerns block merge | Dismissed warnings | @dangell7's "This doesn't seem right" not resolved |
 
-These are GitHub branch protection settings. They cost nothing to enable and would have prevented three of the four process failures in XLS-0056.
+These are branch protection and ruleset settings: required approvals, required status checks, no self-merge, dismissal of stale approvals on new commits. They cost nothing to enable and would have prevented three of the four process failures in XLS-0056.
+
+*Basis: NCSC, Protect your code repository; SSDF PW.7.1, PW.7.2.*
 
 ---
 
 ## XLS-0056 Gap Analysis
 
-Every control in this framework assessed against the Batch amendment's actual development lifecycle:
+Every control in this framework assessed against the Batch amendment's actual development lifecycle. Rows marked † are new in 3.0 and had no counterpart at the time.
 
 | Control | Gate | Evidence in XLS-0056 | Severity |
 |---------|------|---------------------|----------|
@@ -220,63 +356,71 @@ Every control in this framework assessed against the Batch amendment's actual de
 | Threat model | 1 | Absent | Critical |
 | Community threat contribution window | 1 | Absent | Critical |
 | Evil user stories | 1 | Absent | Critical |
+| Invariant schedule † | 1 | Absent | Critical |
 | Independent code reviewer | 2 | Absent (closed 3-person loop) | Critical |
-| Formal GitHub approval | 2 | Absent (PR #5060: all COMMENTED) | High |
+| Formal GitHub approval | 2 | Violated (PR #5060: all COMMENTED) | High |
 | No self-merge | 2 | Violated (PR #6069, PR #452) | Critical |
 | Reviewer concern resolution | 2 | Violated ("This doesn't seem right") | High |
 | Security-focused SAST | 3 | Absent (clang-tidy only) | High |
 | Adversarial test matrix | 3 | Absent | Critical |
+| Verification scope statement † | 3 | Absent | High |
+| Waiver register and expiry † | 3, 6 | Absent | High |
 | Testnet validation with soak period | 4 | Absent | Critical |
 | Amendment-scoped bug bounty | 4 | Absent (bounty ran in voting window) | Critical |
 | Independent tester engagement | 4 | Absent | Critical |
 | Security attestation for validators | 5 | Absent | Critical |
 | Validator guidance document | 5 | Absent | High |
+| Post-activation monitoring † | 6 | Absent | High |
+| Parent/child dependency rule † | — | Not applicable (no fix amendments existed) | n/a |
 
-**12 Critical, 3 High.** The amendment reached validator voting (one vote from irreversible activation) without passing any gate.
+**12 Critical, 5 High.** The amendment reached validator voting (one vote from irreversible activation) without passing any gate.
 
 ---
 
 ## Adoption Roadmap
 
-### Phase 1: Now (0-3 months)
+v2.0 ordered the roadmap by elapsed time. v3.0 orders it by who has to agree, because half of the original Phase 1 needed no one's permission and has been available throughout — and, a year later, branch protection, APPROVED-status enforcement and no-self-merge are still absent.
 
-Things that can be done with GitHub settings and maintainer agreement:
+### Tranche 1: Adopt unilaterally now
 
-| Action | Gate | Effort |
-|--------|------|--------|
-| Enable branch protection on `develop`: require PR, 2 approvers for amendment paths, no force-push | 2 | GitHub settings |
-| Enforce APPROVED status (not COMMENTED) as merge requirement | 2 | GitHub settings |
-| Require classification label on amendment PRs | 2 | PR template |
-| Add security considerations template to XLS spec format | 0 | Template addition |
-| Document no-self-merge policy | 2 | Policy document |
-| Publish this framework for community review | All | Community discussion |
+Repository settings and publication conventions. No dependency on any other party.
 
-### Phase 2: Near-term (3-9 months)
+| Action | Gate |
+|--------|------|
+| Branch protection: two approvals, no self-merge, dismissal on new commits, unresolved concerns block merge | 2 |
+| Separate change class and review for the `Supported` transition | 2 |
+| Classification label required on amendment PRs; Class F added to the template | all |
+| Waiver register published with each release, with owner and expiry | 3, 6 |
+| Signoff fields in the evidence pack schema; named signatory per gate | all |
+| Dependency metadata on amendments; the block stated in release notes | — |
+| Rebuild the Standards Alignment table on current versions (see Conformance Matrix) | all |
 
-Process additions requiring community coordination:
+### Tranche 2: Next amendment cycle
 
-| Action | Gate | Effort |
-|--------|------|--------|
-| Community threat modelling process: template, open contribution window, attribution | 1 | Medium |
-| Add CodeQL or equivalent to CI alongside clang-tidy | 3 | Medium |
-| Adversarial test matrix template for amendment PRs | 3 | Medium |
-| Recruit 2+ Security Reviewers independent of core feature team | 2, 3 | Medium |
-| Define devnet soak process for amendments | 4 | Medium |
-| Amendment-scoped bug bounty template and first pilot | 4 | Medium |
-| Validator evidence pack template | 5 | Low |
+Needs an author workflow, a pack template and one pilot.
 
-### Phase 3: Target state (9-18 months)
+| Action | Gate |
+|--------|------|
+| Evidence pack in force as a precondition on the supported transition | 5 |
+| Verification gate: property list, scope statement, re-verification of closed findings | 3 |
+| Invariant schedule template and reviewer training | 1 |
+| Gate 4 deployed-behaviour testing; bounty impact taxonomy annex; 28-day soak | 4 |
+| Closure rule replacing engagement-count sufficiency | 3, 4 |
+| Post-activation telemetry, owner rota and reporting cadence | 6 |
 
-Full process maturity:
+### Tranche 3: Needs community consent
 
-| Action | Gate | Effort |
-|--------|------|--------|
-| SLSA Build Level 2 for rippled binaries | 5 | High |
-| Formal evidence packs for all amendment releases | 5 | Medium |
-| Continuous fuzzing for consensus-critical paths | 3 | High |
-| Pilot full Gate 4 on next Class A amendment | 4 | High |
-| OpenSSF Scorecard targets | All | Medium |
-| Annual security contributor recognition | All | Low |
+Standards process and cross-repository coordination.
+
+| Action | Gate |
+|--------|------|
+| Normative status of the specification (or an explicit statement that code is normative) | 0 |
+| Dependency rule enforcement in release tooling | — |
+| Validator attestation format; annual conformance statement | all |
+| SLSA Build L3 for rippled binaries, with provenance published in a standards-based format | 5 |
+| Continuous fuzzing for consensus-critical paths | 3 |
+| OpenSSF Scorecard targets | all |
+| Annual security contributor recognition | all |
 
 ---
 
@@ -287,39 +431,72 @@ Full process maturity:
 - #5379 defines **how** code moves through branches to become a release
 - This framework defines **what security evidence** must accompany that code
 
-The two can be adopted independently or together. Phase 1 of this framework (branch protection, review requirements) aligns naturally with #5379's branch management proposals.
+The two can be adopted independently or together. Tranche 1 of this framework (branch protection, review requirements) aligns naturally with #5379's branch management proposals.
 
 ---
 
-## Standards Alignment
+## Conformance Matrix
 
-| Control | NIST SSDF (SP 800-218) | OWASP SAMM | OpenSSF Scorecard |
-|---------|----------------------|------------|-------------------|
-| Security in spec | PW.1.1 | Design:Security Architecture | N/A |
-| Threat modelling | PW.1.1, PW.4.1 | Design:Threat Assessment | N/A |
-| Independent review | PW.7.1 | Implementation:Secure Build | Branch-Protection |
-| No self-merge | PW.7.1, PW.7.2 | Implementation:Secure Build | Branch-Protection |
-| SAST | PW.7.1, PW.8.1 | Verification:Security Testing | SAST |
-| Adversarial testing | PW.8.2 | Verification:Security Testing | N/A |
-| Fuzz testing | PW.8.2 | Verification:Security Testing | Fuzzing |
-| Signed releases | PS.2.1 | Implementation:Secure Build | Signed-Releases |
+Replaces the v2.0 Standards Alignment table. Each row names the clause that carries the control, so a reviewer can check the control against the standard rather than against this document's description of it. A dash means the framework genuinely says nothing; those cells are left empty deliberately rather than mapped by analogy.
+
+| Control | NIST SSDF v1.1 | OWASP SAMM | NCSC (8 principles) | CISA Secure by Design | ENISA 2023 | SLSA v1.2 |
+|---------|----------------|------------|---------------------|-----------------------|------------|-----------|
+| Security requirements in spec | PO.1.1, PW.1.1 | Design: Security Requirements | Secure development is everyone's concern | Take ownership | SR-2 | — |
+| Threat model | PW.1.1 | Design: Threat Assessment | — | — | SR-1 | — |
+| Design review by an independent party | PW.2.1 | Design: Secure Architecture | — | Take ownership | SD-1 | — |
+| Secure coding standard | PW.5.1 | Implementation: Secure Build | Produce clean and maintainable code | — | SD-3 | — |
+| Independent code review | PW.7.1, PW.7.2 | Implementation: Secure Build | Protect your code repository | — | — | — |
+| No self-merge / branch protection | PW.7.1 | Implementation: Secure Build | Protect your code repository | — | — | Source track |
+| SAST and code analysis | PW.7.1, PW.8.1 | Verification: Security Testing | Continually test your security | — | SVV-1 | — |
+| Adversarial testing | PW.8.2 | Verification: Security Testing | Continually test your security | — | SVV-1 | — |
+| Formal verification | PW.8.1, PW.8.2 | Verification: Security Testing | Continually test your security | — | — | — |
+| Testnet soak / deployed testing | PW.8.2 | Verification: Security Testing | Continually test your security | — | — | — |
+| Waiver and risk acceptance | RV.2.1, RV.2.2 | Governance: Policy and Compliance | Plan for security flaws | Radical transparency | 3.4 | — |
+| Signed builds and provenance | PS.2.1, PS.3.2 | Implementation: Secure Build | Secure the build and deployment pipeline | — | 3.2 | Build L2 / L3 |
+| Evidence for acquirers | PS.3.1, PS.3.2 | Governance: Policy and Compliance | Plan for security flaws | Radical transparency | SUM-1 | Provenance |
+| Vulnerability disclosure | RV.1.1, RV.1.3 | Operations: Incident Management | Plan for security flaws | Take ownership | 3.4 | — |
+| Post-activation response | RV.3.1, RV.3.3 | Operations: Incident Management | Plan for security flaws | Radical transparency | DM-1 | — |
+| Accountable owner and policy | PO.1.1 | Governance: Policy and Compliance | Secure development is everyone's concern | Lead from the top | 3.1 | — |
+
+**Adoption status of this matrix:** rows for Gate 2, the waiver register and the standards table are *adopted* on acceptance of this document. Rows for Gates 3, 4, 5 and 6 are *aspirational* until Tranche 2 completes. The matrix is re-checked at each version bump of any referenced standard; the version of each is named in the column header for that reason.
+
+Two notes on currency. SLSA v1.0 and v1.1 are marked retired by the SLSA project; v1.2 is current and reintroduces a Source track, which is why branch protection now maps to it. SAMM is cited by practice and stream rather than by version, so that a SAMM release does not invalidate the table.
 
 ---
 
 ## Sources
 
 ### XRPL
+
 - [XLS-0056 Security SDLC Analysis](https://github.com/vinylwasp/XRPL-contribs/blob/main/XLS-0056-secure-dev.md)
 - [XRPL Supply Chain Security Analysis](https://github.com/vinylwasp/XRPL-contribs/blob/main/XRPL-Supply-Chain-Security-Analysis.md) (companion: examines the build chain, dependency chain, and distribution chain in depth)
 - [XRPL Vulnerability Disclosure Report (Feb 2026)](https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026)
-- [rippled CONTRIBUTING.md](https://github.com/XRPLF/rippled/blob/develop/CONTRIBUTING.md)
+- [rippled CONTRIBUTING.md](https://github.com/XRPLF/rippled/blob/develop/CONTRIBUTING.md) — two-approval rule
 - [rippled SECURITY.md](https://github.com/XRPLF/rippled/blob/develop/SECURITY.md)
 - [Discussion #5379: Revisiting the release process](https://github.com/XRPLF/rippled/discussions/5379)
 - [PR #5060, Batch (XLS-56)](https://github.com/XRPLF/rippled/pull/5060)
 - [PR #6069, fixBatchInnerSigs](https://github.com/XRPLF/rippled/pull/6069)
 
 ### Standards
-- [NIST SP 800-218: SSDF v1.1](https://csrc.nist.gov/publications/detail/sp/800-218/final)
-- [OWASP SAMM v2.0](https://owaspsamm.org/)
-- [OpenSSF Scorecard](https://securityscorecards.dev/)
-- [SLSA v1.0](https://slsa.dev/spec/v1.0/)
+
+Checked at source, 2 December 2026.
+
+- [NIST SP 800-218: SSDF v1.1](https://csrc.nist.gov/publications/detail/sp/800-218/final) — practice IDs PO/PS/PW/RV
+- [OWASP SAMM](https://owaspsamm.org/) — [Threat Assessment](https://owaspsamm.org/model/design/threat-assessment/), [Security Requirements](https://owaspsamm.org/model/design/security-requirements/), [Secure Build](https://owaspsamm.org/model/implementation/secure-build/), [Security Testing](https://owaspsamm.org/model/verification/security-testing/), [Policy and Compliance](https://owaspsamm.org/model/governance/policy-and-compliance/)
+- [NCSC: Secure development and deployment guidance](https://www.ncsc.gov.uk/collection/developers-collection) — eight principles, including [Protect your code repository](https://www.ncsc.gov.uk/collection/developers-collection/principles/protect-your-code-repository), [Secure the build and deployment pipeline](https://www.ncsc.gov.uk/collection/developers-collection/principles/secure-the-build-and-deployment-pipeline), [Continually test your security](https://www.ncsc.gov.uk/collection/developers-collection/principles/continually-test-your-security), [Plan for security flaws](https://www.ncsc.gov.uk/collection/developers-collection/principles/plan-for-security-flaws)
+- [CISA: Secure by Design](https://www.cisa.gov/resources-tools/resources/secure-by-design) (joint guidance: take ownership, radical transparency, lead from the top)
+- [ENISA: Good Practices for Supply Chain Cybersecurity (June 2023)](https://www.enisa.europa.eu/sites/default/files/publications/Good%20Practices%20for%20Supply%20Chain%20Cybersecurity.pdf) — sections 3.1-3.5, mapping to IEC 62443-4-1 practice IDs
+- [SLSA v1.2: Build track basics](https://slsa.dev/spec/v1.2/build-track-basics) — levels L0-L3
+- [OpenSSF Scorecard](https://securityscorecards.dev/) — branch protection, signed releases, SAST, fuzzing
+
+### Evidence for the lending case (v3.0)
+
+- [RippleX: The Road Toward Mainnet — A Security-First Approach](https://dev.to/ripplexdev/the-road-toward-mainnet-a-security-first-approach-to-xrpl-lending-protocol-3bn6)
+- [Halborn: Lending Protocol re-audit](https://www.halborn.com/audits/ripple/lending-protocol-re-audit-2769d2)
+- [Immunefi Attackathon: XRPL Lending Protocol (scope and impact taxonomy)](https://immunefi.com/audit-competition/xrpl-ripple-attackathon/scope/)
+- [Common Prefix: Formal Verification of XRPL](https://www.commonprefix.com/blog/formal-verification-of-xrpl-foundations-and-first-proofs)
+- [xrpld 3.3.0 release notes](https://xrpl.org/blog/2026/xrpld-3.3.0) — invariant disablement
+- [PR #7409: Disable transaction invariants](https://github.com/XRPLF/rippled/pull/7409)
+- [PR #5270: Lending Protocol implementation](https://github.com/XRPLF/rippled/pull/5270)
+- [PR #5632: Change LendingProtocol feature to supported](https://github.com/XRPLF/rippled/pull/5632)
+- [XRP Ledger Operations statement, 1 December 2026](https://x.com/XRPLOperations/status/2127809412936925343)
