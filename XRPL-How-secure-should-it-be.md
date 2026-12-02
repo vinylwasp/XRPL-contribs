@@ -246,7 +246,7 @@ The infrastructure exists. The community exists. The question is whether the dis
 ## Companion Documents
 
 - [XRPL STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md): Systematic threat decomposition of the XRPL protocol, mapped to MITRE ATT&CK, AADAPT and ATLAS
-- [XRPL Release Governance](XRPL-Release-Governance.md): v3.1 — seven gates, each anchored to a published practice clause and to the clause of the standards process it satisfies or fills
+- [XRPL Release Governance](XRPL-Release-Governance.md): v3.2 — eight gates, each anchored to a published practice clause and to the clause of the standards process it satisfies or fills
 - [XRPL vs TradFi Governance Comparison](XRPL-vs-TradFi-Governance-Comparison.md): A structured comparison of amendment governance against Visa, SWIFT, the DTCC and NYSE/ICE
 
 ## Sources

@@ -162,13 +162,13 @@ Source: [XRP Ledger Operations statement, 1 December 2026](https://x.com/XRPLOpe
 
 ## PR review observations
 
-### The implementation was merged without an approving review
+### The implementation was reviewed, but not for security
 
-PR #5224 carried the vault implementation: 212 commits, 7,257 additions and 383 deletions across 93 files, merged on 20 May 2025. The merge was performed by a maintainer other than the author, which is correct. The review record is less so: ten reviewers left comments and one requested changes, and no reviewer left a formal approval before merge.
+PR #5224 carried the vault implementation: 212 commits, 7,257 additions and 383 deletions across 93 files, merged on 20 May 2025 by a maintainer other than the author. The review record holds up: three approvals before the merge — gregtatcam, PeterChen13579 and vlntb, the last 74 minutes ahead of it — against 212 review comments and five change requests. CONTRIBUTING.md asks for two approvals, and the merge had three.
 
 Source: [PR #5224: Single Asset Vault](https://github.com/XRPLF/rippled/pull/5224)
 
-This matters because CONTRIBUTING.md already required approvals from at least two reviewers. The rule existed and was not the mechanism that gated the merge.
+What the record does not show is a reviewer tasked with security. These are code-correctness approvals: the same reviewers, the same diff, the same reasons they would apply to any other change. That distinction is the one this document turns on, and it is why the next two sections matter more than this one.
 
 ### The supported transition was not reviewed as a security change
 

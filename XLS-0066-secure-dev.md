@@ -149,13 +149,13 @@ Source: [XRP Ledger Operations statement, 1 December 2026](https://x.com/XRPLOpe
 
 ## PR review observations
 
-### The implementation was self-merged with no approvals
+### The implementation was self-merged, and reviewed as ordinary code
 
-PR #5270 carried the entire lending protocol: 18,785 additions across 86 files, squashed to a single commit, merged on 2 December 2025. It was authored and merged by the same developer. The review record contains comments from four reviewers, one change request, and no approving review.
+PR #5270 carried the entire lending protocol: 18,785 additions across 86 files, squashed to a single commit, merged on 2 December 2025. It was authored and merged by the same developer. The review record is stronger than that framing suggests: four approvals before the merge — shawnxie999, gregtatcam, Tapanito and dangell7 — against one earlier change request. CONTRIBUTING.md's two-approval rule was met.
 
 Source: [PR #5270: Lending Protocol implementation XLS-66](https://github.com/XRPLF/rippled/pull/5270)
 
-This is the single largest consensus-affecting change in the series and it received less formal review than a routine patch. CONTRIBUTING.md's two-approval rule was not the mechanism that gated it.
+What separates this from a routine patch is the character of the review rather than its absence. Eighteen thousand lines were approved inside a single day: two approvals late on 1 December, two more on the morning of 2 December, and the merge at 16:38 that afternoon. No reviewer was tasked with security; no invariant schedule was reviewed; the audit that found the cover-accounting defects ran later, against this diff. A change this size cannot be reviewed to the standard the rest of the record assumes in the time it was given, and the reviewer count does not tell you which of the two happened.
 
 ### The supported transition was a three-line change
 
@@ -180,7 +180,7 @@ The pull request's own description is the most useful sentence in the record on 
 | L3 | The re-audit's findings were remediated after the amendment shipped as supported | 4, 5 |
 | L4 | Two re-audit findings were risk-accepted with no published record of who accepted them | 3, 5 |
 | L5 | The surviving defect class is cross-object (loan scale vs vault scale, grace period vs redemption), which per-object invariants cannot express | 1, 3 |
-| L6 | The largest implementation in the series was self-merged with zero approvals | 2 |
+| L6 | The largest implementation in the series was self-merged, with four approvals all inside the final day | 2 |
 | L7 | The supported transition was three lines, self-merged, approved by three reviewers | 2, 5 |
 | L8 | The specification was reconstructed from the code and now states the code is authoritative | 0 |
 | L9 | No threat model and no per-amendment evidence pack were published before voting | 1, 5 |
