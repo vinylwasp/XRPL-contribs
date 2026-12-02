@@ -99,10 +99,10 @@ The gates below read as a single sequence of checkpoints, which makes the proces
 | Event | What happens | Who acts | Control in this framework |
 |---|---|---|---|
 | **1. Merge** | Code enters the repository | Author, reviewer, merger | Gates 2 and 3, partly |
-| **2. Build and publish** | A tag is pushed; CI builds, signs and distributes | Any account with write access | **None** |
+| **2. Build and publish** | A tag is pushed; CI builds, signs and distributes | Any account with write access | **Gate 7**, added in 3.2; nothing before it |
 | **3. Activation** | Validators signal support; the amendment enables | Validators | Gates 4, 5 and 6 |
 
-Events 1 and 3 are covered. Event 2 is not, and event 2 is the one that produces the artefact a validator installs.
+Events 1 and 3 were covered before 3.2. Event 2 was not — and event 2 is the one that produces the artefact a validator installs. What follows describes the state Gate 7 exists to correct, as it stood on 2026-12-02.
 
 ### Event 1: who can land code
 
@@ -114,7 +114,7 @@ The release path is one workflow, triggered by a tag. `on-tag.yml` fires on any 
 
 Nothing in that chain requires a second person. The tag is not a protected ref, the publish job declares no protected environment, and the key is available to whatever the workflow runs — and the workflow runs from whatever commit the tag points at. GitHub release `3.4.1` carries no assets at all: distribution is the package repositories, the Conan remote and Docker Hub, none of which the repository records.
 
-So the separation the merge gate establishes is erased one step later. The person who merged the code can tag it; the tag signs and publishes by itself. That is the default configuration rather than a hypothetical, and it takes one account with write access to exercise.
+So the separation the merge gate establishes is erased one step later. The person who merged the code can tag it; the tag signs and publishes by itself. That is the default configuration rather than a hypothetical, and it takes one account with write access to exercise. Unchanged as of 2026-12-02.
 
 ### The two events not on the list
 
@@ -193,7 +193,7 @@ The vault and lending specifications complied with that requirement and still mi
 The problem is what the approval means.
 
 1. **No specialism.** There is no `CODEOWNERS` file, and no rule requiring a reviewer with security responsibility. A code-correctness approval satisfies the requirement. In the lending case, four approvals arrived within eighteen hours on 18,785 lines.
-2. **No independence from the feature team.** An approval from a teammate counts. XLS-0056's Batch PRs were reviewed inside a loop of three developers who between them supplied the approvals.
+2. **No independence from the feature team.** An approval from a teammate counts. XLS-0056's Batch approvals came from maintainers, none of whom was tasked with security review.
 3. **Concentration.** Two accounts performed 349 of those 500 merges; fifteen accounts merged at all. Every merge had an approver who was not the author, so the platform rule held; but the people who can land code also review, tag and triage it.
 
 **What changes:** four rules for amendment PRs, two of which are already met in practice and two of which are not.
@@ -377,6 +377,8 @@ Not every change needs all eight gates. Amendments get the full treatment. Other
 | **D. Maintenance** | Bug fixes, dependency updates, refactoring | 2, 3 |
 | **F. Security-affecting fix** | Any change that alters validation, accounting, authorisation or freeze behaviour of an existing amendment, including fix amendments | Inherits the parent's class; never below B |
 
+Gate 7 is a property of a release rather than of a change: every release shipping a Class A, B, C or F change passes it once, so the rows below list only the gates that attach to the change itself.
+
 The PR author proposes a classification. A maintainer (not the author) confirms it. If a Class C/D change touches consensus-critical paths (`src/ripple/app/tx/`, `src/ripple/consensus/`, `src/ripple/protocol/`), it escalates to Class B minimum. Any change modifying authentication/signing logic is Class A.
 
 Class F exists because the loophole is real: a fix amendment is a bug fix by intent and an amendment by effect. In the lending case the security-relevant work moved through six fix amendments, each a small diff carrying a large behavioural consequence, and none of them was routed as a security change.
@@ -464,8 +466,8 @@ Every control in this framework assessed against the Batch amendment's actual de
 | Community threat contribution window | 1 | Absent | Critical |
 | Evil user stories | 1 | Absent | Critical |
 | Invariant schedule † | 1 | Absent | Critical |
-| Independent code reviewer | 2 | Absent (closed 3-person loop) | Critical |
-| Formal GitHub approval | 2 | Violated (PR #5060: all COMMENTED) | High |
+| Independent code reviewer | 2 | Absent as a security role: approvals came from maintainers, none tasked with security | High |
+| Formal GitHub approval | 2 | Met: PR #5060 carried eight approvals | Moderate |
 | No self-merge | 2 | Violated (PR #6069, PR #452) | Critical |
 | Reviewer concern resolution | 2 | Violated ("This doesn't seem right") | High |
 | Security-focused SAST | 3 | Absent (clang-tidy only) | High |
@@ -480,7 +482,7 @@ Every control in this framework assessed against the Batch amendment's actual de
 | Post-activation monitoring † | 6 | Absent | High |
 | Parent/child dependency rule † | — | Not applicable (no fix amendments existed) | n/a |
 
-**12 Critical, 7 High.** The amendment reached validator voting (one vote from irreversible activation) without passing any gate.
+**11 Critical, 7 High.** The amendment reached validator voting one vote from irreversible activation with eleven critical controls absent. It was reviewed and approved as ordinary code; the gap is that no requirement in it asked for anything else.
 
 ---
 
