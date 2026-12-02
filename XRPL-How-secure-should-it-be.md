@@ -214,7 +214,7 @@ But decentralisation is not a substitute for security governance. The XRPL can b
 
 A mandatory evidence pack for amendments entering voting, with threat models and adversarial test results; structured testnet validation with amendment-scoped bounties; independent review of consensus-critical code; a defined threat-modelling process open to the community; disclosure requirements with timelines; and coordinated resilience testing for the validator network.
 
-Each of these is specified, with the evidence artefact it requires and the published practice it implements, in the [governance proposal](XRPL-Release-Governance.md): v3.1's seven gates, from Gate 0 (specification security considerations) through Gate 5 (validator evidence) to Gate 6 (post-activation monitoring), anchored to NIST SSDF, OWASP SAMM, the NCSC's eight principles, CISA Secure by Design and SLSA, and mapped clause by clause onto the standards process it either satisfies or fills. The list above is the summary; the gates are the mechanism.
+Each of these is specified, with the evidence artefact it requires and the published practice it implements, in the [governance proposal](XRPL-Release-Governance.md): v3.2's eight gates, from Gate 0 (specification security considerations) through the build (Gate 7, release integrity) to Gate 5 (validator evidence) and Gate 6 (post-activation monitoring), anchored to NIST SSDF, OWASP SAMM, the NCSC's eight principles, CISA Secure by Design and SLSA, and mapped clause by clause onto the standards process it either satisfies or fills. The list above is the summary; the gates are the mechanism.
 
 None of these require centralisation. All of them require discipline.
 
