@@ -189,7 +189,7 @@ The pull request's own description is the most useful sentence in the record on 
 
 ## Relationship to the governance framework
 
-Each finding maps to a gate in [XRPL Amendment Security Governance](XRPL-Release-Governance.md) v3.1:
+Each finding maps to a gate in [XRPL Amendment Security Governance](XRPL-Release-Governance.md) v3.2:
 
 - L1, L5 and L10 are Gate 1 and Gate 3 failures: the missing artefact is a cross-object invariant schedule, and the missing practice is verification of the verifier — invariants themselves need adversarial review.
 - L4 is the Gate 3 waiver gap. Risk acceptance is legitimate; an unrecorded one is not.

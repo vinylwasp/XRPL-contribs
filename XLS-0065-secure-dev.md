@@ -202,7 +202,7 @@ A specification derived from an implementation cannot constrain it. Whatever XLS
 
 ## Relationship to the governance framework
 
-Each finding maps to a gate in [XRPL Amendment Security Governance](./XRPL-Release-Governance.md) v3.1:
+Each finding maps to a gate in [XRPL Amendment Security Governance](./XRPL-Release-Governance.md) v3.2:
 
 - V1 and V7 are Gate 1 failures: the missing artefact is the invariant schedule, not another test suite.
 - V2 is the Gate 3 waiver gap: a disabled consensus check needs an owner, a compensating control and an expiry in a published register.

@@ -268,7 +268,7 @@ The following maps each traditional FiServ control function to its XRPL equivale
 |---|---|---|---|
 | **Development Controls** | | | |
 | Secure coding standards | Defined and enforced | Informal; no published secure coding standard for rippled | Moderate |
-| Code review (correctness) | Mandatory peer review with formal approval | Exists but with evidenced failures (self-merge, COMMENTED-only) | High |
+| Code review (correctness) | Mandatory peer review with formal approval | Works in practice — 100 of the last 100 merges carried an approval — but by convention: no `CODEOWNERS`, no readable rule, and no requirement that the approver is outside the feature team | Moderate |
 | Code review (security) | Dedicated security reviewer, independent of feature team | Absent; no security review function | Critical |
 | Separation of duties | Enforced by tooling and policy; author cannot approve/merge own code | Not enforced; self-merges documented on security-critical code | Critical |
 | **Testing Controls** | | | |
@@ -304,12 +304,12 @@ The following maps each traditional FiServ control function to its XRPL equivale
 | Severity | Count | Characterisation |
 |---|---|---|
 | **Critical** | 13 | Control function entirely absent; no equivalent exists in the XRPL model |
-| **High** | 8 | Control function absent or present only in a degraded form |
-| **Moderate** | 2 | Control function exists informally but without governance rigour |
+| **High** | 7 | Control function absent or present only in a degraded form |
+| **Moderate** | 3 | Control function exists informally but without governance rigour |
 | **Low** | 1 | Control function exists and is reasonably effective |
 | **Structural** | 2 | Gap is inherent to the decentralised model and cannot be closed by process alone |
 
-Of the 26 control functions assessed, 13 are **entirely absent** in the XRPL model. One is reasonably effective (functional testing via CI), two exist informally, eight are present only in a degraded or unevidenced form, and two are structural gaps that no process can close.
+Of the 26 control functions assessed, 13 are **entirely absent** in the XRPL model. One is reasonably effective (functional testing via CI), three exist informally, seven are present only in a degraded or unevidenced form, and two are structural gaps that no process can close.
 
 ---
 
