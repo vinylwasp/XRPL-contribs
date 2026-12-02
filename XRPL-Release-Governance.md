@@ -1,6 +1,6 @@
 # XRPL Amendment Security Governance
 
-**Version:** 3.0
+**Version:** 3.1
 **Date:** 2026-12-02
 **Author:** Chris Lethaby (Vinylwasp), with Claude Opus and Hermes Agent
 **Status:** Community proposal
@@ -15,6 +15,7 @@
 | 1.0 | 2026-02 | First draft after the XLS-0056 Batch finding. Six gates, gap analysis, adoption roadmap. |
 | 2.0 | 2026-03-25 | Rewritten from first principles. Added change classification, separation of duties, XLS-0056 gap analysis, standards alignment table, relationship to Discussion #5379. |
 | 3.0 | 2026-12-02 | Conformance revision. Every gate bound to a published practice clause; Gate 6 added; dependency and waiver rules added; evidence pack made a precondition; standards table replaced with a clause-level conformance matrix; roadmap re-cut by consent required. Written against the XLS-65/66 lending record, which exercised none of the v2.0 gates. |
+| 3.1 | 2026-12-02 | XLS process alignment. Gates re-anchored to XLS-0001: Gate 0 supplies sufficiency criteria for a `Security Considerations` section the process already mandates, Gate 1 extends the template's per-entry `Invariants` to cross-object properties, and the dependency rule is re-based on the fact that amendment patches have no status in the process. |
 
 ### What changed in 3.0, and why
 
@@ -36,6 +37,21 @@
 Removed in 3.0: the v2.0 Standards Alignment table (wrong practice IDs, retired SLSA version, three standards missing); the "pilot full Gate 4" framing; the use of engagement counts as a sufficiency test; "N/A" cells.
 
 *(Inference note for R1: no published framework governs versioned amendment graphs. The rule is inferred from SSDF RV.2.2 — plan and implement a risk response, and record risk acceptance explicitly — and from ENISA's placement of vulnerability handling before delivery. It is marked as an inference so it is not mistaken for an explicit requirement.)*
+
+### What changed in 3.1, and why
+
+Version 3.1 aligns the framework with XLS-0001, the meta-standard that governs how an XLS becomes an XLS. The correction is uncomfortable and worth stating plainly: v3.0's Gate 0 proposed adding a `Security Considerations` section to the XLS template without noticing that XLS-0001 has required one since it merged on 2 December 2025, rejects submissions without it, and makes `Final` conditional on a discussion "deemed sufficient by the reviewers". The framework was duplicating a requirement and leaving the real gap — what *sufficient* means — untouched.
+
+A second correction landed during review. The text merging on 24 November 2026 added §4.4.4, which defines amendment patches in detail: when a change is a patch rather than a new XLS, parent selection, numbering, the fix and feature layouts, and the requirement that every patch document carry its own `Security Considerations`. An earlier draft of this revision asserted that patches had no status in the process. That was true of the published page at xls.xrpl.org and false of the repository. The site lags the repository, which is why every clause reference here is taken from the repository at `752405f`.
+
+| Ref | Change | Gate | Basis |
+|---|---|---|---|
+| R13 | Gate 0 re-scoped from "require a security section" to "define sufficiency and name the reviewer": the requirement already exists, the test does not | 0 | XLS-0001 §4.3 |
+| R14 | Gate 1's invariant schedule anchored to the template's `Invariants` section and extended to cross-object properties, because the template's unit of analysis is the ledger entry | 1 | XLS-0001 §4.4.3.2.9 |
+| R15 | Freeze, pseudo-account and invariant content reclassified as non-conformance with existing template MUSTs, not as missing requirements | 0, 1 | XLS-0001 §4.4.3.2.7, §4.4.3.2.8, §4.4.3.2.9 |
+| R16 | New section mapping all seven gates to XLS-0001, including the three things the process explicitly declines to do | all | XLS-0001 §7.1.2 |
+| R17 | Dependency rule re-based on §4.4.4: the process now defines patches as documents, but says nothing about activation order, so enforcement needs a release-ordering rule rather than a convention | new | XLS-0001 §4.4.4 |
+| R18 | XLS-0001 added to "What Already Works"; v3.0 omitted the most important existing artefact in the process | all | XLS-0001 |
 
 ---
 
@@ -78,6 +94,7 @@ This is a community proposal, not a mandate. XRPL is an open-source project with
 
 Before proposing changes, acknowledge what exists:
 
+- **XLS-0001, XLS Process and Guidelines** (`Living`, merged 2025-12-02, §4.4.4 added 2026-11-24) formalises the standards process itself: four categories, an eight-status lifecycle, a template that already requires `Security Considerations`, a `Test Plan` for rippled-affecting specifications, per-entry `Invariants`, and freeze and pseudo-account sections, plus a patch model for later amendments
 - **CONTRIBUTING.md** defines a clear branch model (develop/release/master), PR expectations, XLS requirements for amendments, and code style standards — including a two-approval rule
 - **SECURITY.md** defines a responsible disclosure process with 24-hour triage SLA and a Ripple-sponsored bug bounty
 - **clang-tidy** runs on every PR and daily against develop/release branches
@@ -89,6 +106,8 @@ Before proposing changes, acknowledge what exists:
 The gap is not tooling or process structure. It is security-specific process: no threat modelling, no adversarial testing requirement, no security review role, no structured evidence for validators, and no gate between "code merged" and "amendment enters voting."
 
 One correction to the previous version: CONTRIBUTING.md already requires approvals from at least two reviewers. The rule exists and was not applied to the lending implementation. A policy that is not enforced is itself a finding, which is why Gate 2 in v3.0 is written as repository configuration rather than as policy.
+
+A second correction, and a larger one. v3.0 proposed adding a `Security Considerations` section to the XLS template without noticing that XLS-0001 already makes one mandatory, rejects submissions without it, and conditions `Final` on it. The framework was duplicating a requirement the standards process adopted when XLS-0001 merged on 2 December 2025 while leaving the gap that matters — what "sufficient" means, and who decides — unaddressed. v3.1 fixes that. The clause-by-clause mapping is in [Relationship to the XLS Process](#relationship-to-the-xls-process-xls-0001).
 
 ---
 
@@ -124,17 +143,23 @@ XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──
 
 ### Gate 0: Specification includes security considerations
 
-**What changes:** XLS specifications for amendments must include a "Security Considerations" section before the spec leaves Draft status. This section identifies:
+**What changes:** Less than v3.0 claimed. This requirement already exists. XLS-0001 §4.3 makes a `Security Considerations` section mandatory for every XLS from `Draft` onward: "XLS submissions missing the `Security Considerations` section will be rejected", and "An XLS cannot proceed to status `Final` without a `Security Considerations` discussion deemed sufficient by the reviewers".
 
-- Trust boundaries (which components trust which inputs)
-- Authentication and authorisation model (who can do what, and how is it verified)
-- Abuse scenarios the author has considered
+What does not exist is any statement of what makes such a discussion sufficient, or of who the "reviewers" are. §4 removed the `Review` and `Last Call` statuses on the explicit grounds that "we do not have formal processes established for review for XLSes", and §7.1.2 has editors disclaim any judgement of correctness: publishing "is not an endorsement or a statement of technical soundness". The requirement is unconditional; the test has no referent.
+
+Gate 0 supplies the test. A sufficient section answers, in this order:
+
+- **Trust boundaries.** Which components trust which inputs, and which are unauthenticated.
+- **Authentication and authorisation model.** Who can do what, and how it is verified.
+- **Abuse scenarios.** The cases the author has considered, written from the attacker's position.
+- **Properties to preserve.** What the amendment promises will remain true, and across which ledger objects (see Gate 1).
+- **Compliance semantics.** Pseudo-account custody, freeze and deep freeze, clawback, credentials. XLS-0001 §4.4.3.2.7 and §4.4.3.2.8 already require these sections; the vault and lending specifications satisfied neither at `Draft`, which is why freeze and credential checks arrived as `fixCleanup3_3_0` and `fixCleanup3_4_0`.
 
 **New in 3.0 — normative status.** The specification either merges before the implementation and is normative for behaviour, with deviations recorded as amendments to the specification; or the project states plainly that the code is normative and the specification is descriptive documentation, in which case Gate 0 becomes a design-review gate rather than a specification gate. What is not acceptable is a specification reconstructed from the implementation while still reading as normative.
 
-**What this would have caught:** The Batch spec defined ~15 preflight failure conditions but had no security considerations section. The inner/outer transaction authentication boundary (who validates inner transaction signers, and what happens when validation short-circuits) was never formally described. The lending case adds the inverse failure: both XLS-65 and XLS-66 were rewritten "from code" in November 2026, ten months after the implementation shipped, so the specification could not have constrained it.
+**What this would have caught:** The Batch spec defined ~15 preflight failure conditions but had no security considerations section. The inner/outer transaction authentication boundary (who validates inner transaction signers, and what happens when validation short-circuits) was never formally described. Batch predates XLS-0001, so its specification was never subject to the requirement; under the current process it would have been rejected at `Draft`. The lending case adds the inverse failure: both XLS-65 and XLS-66 were rewritten "from code" in November 2026, ten months after the implementation shipped, so the specification could not have constrained it.
 
-**How to implement:** Add a section template to the XLS specification format in XRPL-Standards. Spec reviewers check for it before approving.
+**How to implement:** Do not add a section to the XLS template — it is already there. Publish a sufficiency checklist that maps onto the existing section, name the role that applies it (Gate 2's independent reviewer, not the XLS Editor, whose neutrality XLS-0001 §7.1.2 protects), and record the outcome in the pull request that moves the specification to `Draft`.
 
 **Basis:** SSDF PO.1.1 (identify and document security requirements for processes and infrastructure; maintain over time); SSDF PW.2.1 (design reviewed by qualified people not involved in the design); SAMM Design / Security Requirements; ENISA SR-2 (product security requirements).
 
@@ -151,6 +176,10 @@ The threat model uses any recognised methodology (STRIDE, attack trees, misuse c
 **New in 3.0 — invariant schedule.** Gate 1 produces two artefacts, not one. The second is an invariant schedule: the state properties that must hold after every transaction, written so each can be tested and, where feasible, proved. A threat model alone finds the authorisation half of the defect space; arithmetic and bookkeeping defects only appear when the required state properties are written down.
 
 The lending case is the argument. The defects that survived three audits were not authentication failures: an inverted cover rate accepted, an `AssetsMaximum` cap bypassed through interest accrual, phantom collateral in an accounting invariant, and share conversions rounded to nearest so one depositor could dilute the others. None of those is a STRIDE output; all of them are invariant violations.
+
+**Anchor in XLS-0001.** The template already asks for this. §4.4.3.2.9 requires an `Invariants` section per ledger entry, defined as "logical statements that MUST be true of a ledger entry's state before and after the execution of any transaction (whether successful or not)", using `<object>` for the state before and `<object>'` for the state after.
+
+The vault and lending specifications complied with that requirement and still missed the defects that mattered, because the unit of analysis is the entry and the failures were between entries: loan scale against vault scale, grace period against the vault's redemption date, impairment against share price. A per-object invariant cannot express "these two objects agree". Gate 1 therefore asks for two schedules — per-object, which the template requires, and cross-object, which it does not.
 
 **What this would have caught:** "As an attacker, I submit a Batch where the first BatchSigner controls a non-existent account, followed by signers for victim accounts with forged signatures." This is the exact vulnerability that shipped. It is a natural output of STRIDE spoofing analysis on the signer validation loop.
 
@@ -307,6 +336,8 @@ This is not an additional gate; it is an ordering rule across amendments, and it
 
 The lending case is the whole argument. `fixCleanup3_1_3` through `fixCleanup3_4_0` activated while `SingleAssetVault` and `LendingProtocol` never did; `fixCleanup3_5_0` is a draft and `fixCleanup3_6_0` an open pull request. The parents were nonetheless permitted to count down to activation dates of 9 and 11 December, with the fixes outstanding. The votes were withdrawn rather than the rule being applied.
 
+**Status in XLS-0001.** The patch model itself is now formal. §4.4.4, added 24 November 2026, defines when a change is a patch rather than a new XLS, how patches are numbered and laid out, what each patch document must contain, and how the parent specification stays live. What it does not define is *ordering*: a patch may reach `Final` and activate while the parent it patches has never been voted on, which is the position `fixCleanup3_1_3` through `fixCleanup3_4_0` occupy today. The dependency rule is therefore an addition to §4.4.4 rather than a new convention, and it can be stated in one paragraph: while a patch that changes a parent's behaviour is unmerged or unvoted, the parent cannot hold or enter a countdown.
+
 *Basis: SSDF RV.2.2 (plan and implement risk responses, including documented risk acceptance) and ENISA section 3.4 (vulnerability handling before delivery) — an inference from principle, not an explicit clause in any framework.*
 
 ---
@@ -343,6 +374,66 @@ Four rules for amendment PRs. Non-negotiable, and enforced by the repository rat
 These are branch protection and ruleset settings: required approvals, required status checks, no self-merge, dismissal of stale approvals on new commits. They cost nothing to enable and would have prevented three of the four process failures in XLS-0056.
 
 *Basis: NCSC, Protect your code repository; SSDF PW.7.1, PW.7.2.*
+
+---
+
+## Relationship to the XLS Process (XLS-0001)
+
+XLS-0001, *XLS Process and Guidelines*, is a `Living` Meta XLS authored by Mayukha Vadari (@mvadari) and Vito Tumas (@Tapanito). Proposed on 2025-09-22 and merged on 2025-12-02, it was extended on 2026-11-24 with §4.4.4, which defines how a later amendment patches an existing one. It defines the four categories, the eight-status lifecycle, the content template every amendment specification must satisfy, and the patch model. This framework does not replace it, and nothing here requires amending it to be useful.
+
+One caution for readers: the rendered page at `xls.xrpl.org` does not yet include §4.4.4 and still reports an `updated` date of 2025-12-02. The repository is ahead of the site. Every clause reference in this document was checked against `XRPL-Standards` at commit `752405f` (2026-11-30), and a reader citing XLS-0001 should cite the repository, not the page.
+
+### What XLS-0001 already provides
+
+| Provision | Section | What it gives this framework |
+|---|---|---|
+| Four categories: `Amendment`, `System`, `Ecosystem`, `Meta` | §3 | Bounds which specifications the gates apply to: Amendment XLSes, plus System XLSes that change `rippled` behaviour |
+| Lifecycle: `Idea` → `Proposal` → `Draft` → `Final`, with `Living`, `Deprecated`, `Stagnant`, `Withdrawn` | §4 | The status vocabulary a gate can attach to, without inventing one |
+| `Security Considerations` mandatory; submissions without it are rejected; `Final` requires a discussion "deemed sufficient by the reviewers" | §4.3 | Gate 0's requirement already exists. Only the sufficiency test is missing |
+| `Test Plan` mandatory for specifications that affect `rippled` | §4.3 | Gate 3's anchor, and the natural home for an adversarial matrix |
+| `Invariants`, per ledger entry: "logical statements that MUST be true of a ledger entry's state before and after the execution of any transaction" | §4.4.3.2.9 | Gate 1's invariant schedule already has a home and a notation |
+| `Pseudo-Account`: whether one is used, how its `AccountID` is derived, its purpose | §4.4.3.2.7 | The structural question behind vault share custody and broker fee collection |
+| `Freeze/Lock`: "If the protocol holds assets on behalf of other users, it must comply with the existing compliance features `Freeze`, `Deep Freeze` for IOUs and `Locking` for MPTs" | §4.4.3.2.8 | A MUST that the vault and lending specifications did not satisfy at `Draft` |
+| `Final` for `rippled`-related XLSes requires the `rippled` PR merged | §4 | Couples spec finality to code, and leaves the gap this framework occupies: code can ship while the spec is still `Draft` |
+| `Stagnant` after six months of inactivity in `Draft` | §4 | A lever the dependency rule can reuse rather than invent |
+| `Withdrawn` is final and the number cannot be reused | §4 | Why a superseded amendment must be a patch, not a renumbering |
+| Patch model: patch vs new XLS, parent selection, `x.y` / `x.y.z` numbering, fix and feature layouts, reserved numbers, index rules | §4.4.4 | The structure this framework's dependency rule can now attach to, instead of inventing one |
+| Patch documents use the standard Amendment sections, including their own `Security Considerations`; CI validates nested files with the same preamble checks | §4.4.4.6 | Every fix amendment that carries behaviour is already obliged to state its security implications |
+| `implementation:` header required for an `Amendment` or `System` proposal to be considered `Final` | §4.3.1 | A second, structural coupling between spec and code that the gates can lean on |
+
+### What XLS-0001 explicitly does not do
+
+Three disclaimers in §7.1.2 are load-bearing, and v3.0's design ignored them:
+
+- Editors "do not assert correctness": publishing "is not an endorsement or a statement of technical soundness".
+- Editors "do not decide winners" and "do not manage", including tracking implementation status.
+- The `Review` and `Last Call` statuses were deliberately removed, because "we do not have formal processes established for review for XLSes".
+
+So this framework cannot ask an XLS Editor to gate anything, and any review role it creates has to sit outside the editor function. That is a constraint on the design, and a healthy one: the editors' neutrality is what makes the repository trustworthy.
+
+There is an internal tension worth naming. §4.3 makes `Final` contingent on a security discussion "deemed sufficient by the reviewers", while §4 removes the review stage and §7.1.2 disclaims editorial judgement. The phrase has no referent. Supplying one — a checklist plus a named role — is the cheapest useful contribution this document can make.
+
+### Gate by gate
+
+| Gate | XLS-0001 anchor | Gap this framework fills |
+|---|---|---|
+| 0 Specification | §4.3: mandatory section, rejection, `Final` condition; §4.4.4.6 for patch documents | Sufficiency criteria; who applies them; normative status |
+| 1 Threat model | §4.4.3.2.9 invariants; §4.4.3.2.7–8 pseudo-account and freeze | The threat model has no home in the template; invariants are required per entry, not across entries |
+| 2 Code review | None. XLS-0001 governs specifications; CONTRIBUTING.md governs code | The whole gate lives in the repository, not the standards process |
+| 3 Verification | §4.3: `Test Plan` mandatory for `rippled` | Test adequacy, adversarial coverage, verification scope statement |
+| 4 Testnet | None | Entirely outside the standards process |
+| 5 Validator evidence | §4.3: `Final` requires the PR merged and the security discussion "sufficient" | The evidence pack is the artefact that discharges that condition; `Supported::yes` is not an XLS status at all |
+| 6 Post-activation | None | Entirely outside the standards process |
+
+Two structural points follow.
+
+**The template's unit of analysis is the ledger entry.** §4.4.3.2.9 asks for invariants per object. The vault and lending teams complied, and the defects that survived were between objects: loan scale against vault scale, grace period against redemption date, impairment against share price. Template compliance is not risk coverage, which is why Gate 1 asks for cross-object properties that XLS-0001 does not.
+
+**Children have a status but no ordering rule.** §4.4.4 gives patches a number, a document, a status (fix patches carry `status: Final` today, e.g. `65.5`) and a validation harness. What it does not give them is a relationship to activation: nothing in §4.4.4 says a parent may not count down while a patch that changes its behaviour is unmerged, or that a patch must activate with or before its parent. The current evidence is the anomaly that follows from that silence — `fixCleanup3_4_0` is `Final` and activated while `SingleAssetVault`, the amendment it patches, never did. The dependency rule in [Amendment Dependencies](#amendment-dependencies) therefore needs a release-ordering clause, and the natural home for it is a new subsection of §4.4.4 rather than a separate Meta XLS.
+
+### What this means for adoption
+
+Of the seven gates, three need nothing from the standards process: Gates 2, 3 and 4 are repository settings and testing practice on the `rippled` side. Gate 0 needs only a sufficiency checklist applied to a section the template already requires, and a named reviewer to apply it. Gates 1, 5 and 6 need artefacts that XLS-0001 either does not define or expressly declines to manage, which is why the Gate 0 checklist and Gates 1, 5 and 6 sit in Tranche 2, and the §4.4.4 ordering clause sits in Tranche 3.
 
 ---
 
@@ -402,8 +493,9 @@ Needs an author workflow, a pack template and one pilot.
 | Action | Gate |
 |--------|------|
 | Evidence pack in force as a precondition on the supported transition | 5 |
+| Gate 0 sufficiency checklist applied to the existing mandatory `Security Considerations` section, with a named reviewer outside the XLS Editor role | 0 |
 | Verification gate: property list, scope statement, re-verification of closed findings | 3 |
-| Invariant schedule template and reviewer training | 1 |
+| Invariant schedule template, reviewer training, and the cross-object properties the template omits | 1 |
 | Gate 4 deployed-behaviour testing; bounty impact taxonomy annex; 28-day soak | 4 |
 | Closure rule replacing engagement-count sufficiency | 3, 4 |
 | Post-activation telemetry, owner rota and reporting cadence | 6 |
@@ -416,6 +508,7 @@ Standards process and cross-repository coordination.
 |--------|------|
 | Normative status of the specification (or an explicit statement that code is normative) | 0 |
 | Dependency rule enforcement in release tooling | — |
+| Release-ordering clause for §4.4.4: a parent cannot count down while a behaviour-changing patch is unmerged or unvoted | — |
 | Validator attestation format; annual conformance statement | all |
 | SLSA Build L3 for rippled binaries, with provenance published in a standards-based format | 5 |
 | Continuous fuzzing for consensus-critical paths | 3 |
@@ -471,6 +564,7 @@ Two notes on currency. SLSA v1.0 and v1.1 are marked retired by the SLSA project
 - [XLS-0056 Security SDLC Analysis](https://github.com/vinylwasp/XRPL-contribs/blob/main/XLS-0056-secure-dev.md)
 - [XRPL Supply Chain Security Analysis](https://github.com/vinylwasp/XRPL-contribs/blob/main/XRPL-Supply-Chain-Security-Analysis.md) (companion: examines the build chain, dependency chain, and distribution chain in depth)
 - [XRPL Vulnerability Disclosure Report (Feb 2026)](https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026)
+- [XLS-0001: XLS Process and Guidelines](https://xls.xrpl.org/xls/XLS-0001-xls-process.html) — `Living`; merged 2025-12-02, §4.4.4 added 2026-11-24. **Cite the repository at `XRPL-Standards@752405f`, not the hosted page**: the site omits §4.4.4. Categories (§3), lifecycle (§4), template (§4.3, §4.4), patches (§4.4.4), editor scope (§7)
 - [rippled CONTRIBUTING.md](https://github.com/XRPLF/rippled/blob/develop/CONTRIBUTING.md) — two-approval rule
 - [rippled SECURITY.md](https://github.com/XRPLF/rippled/blob/develop/SECURITY.md)
 - [Discussion #5379: Revisiting the release process](https://github.com/XRPLF/rippled/discussions/5379)
