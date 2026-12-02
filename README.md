@@ -20,7 +20,7 @@ Three amendments, one question: what evidence existed before validators were ask
 |---|---|
 | [XLS-0056 Batch](XLS-0056-secure-dev.md) | **Controls absent.** No threat model, no adversarial signer matrix, no pre-voting security gate. A critical authentication bypass survived eight months, CI, coverage and devnet. |
 | [XLS-0065 Single Asset Vault](XLS-0065-secure-dev.md) | **Controls present, sequenced late.** A dedicated audit, a $200k bounty with 131 researchers, an internal red team and formal verification — all against merged code, with the findings arriving as six later amendments. |
-| [XLS-0066 Lending Protocol](XLS-0066-secure-dev.md) | **Controls present, disclosure late.** The largest implementation in the series merged self-merged with zero approvals; the diff-based re-audit trailed the merge; its findings were remediated in releases shipped after the amendment was marked supported. |
+| [XLS-0066 Lending Protocol](XLS-0066-secure-dev.md) | **Controls present, disclosure late.** The largest implementation in the series was self-merged, and eighteen thousand lines were approved inside a single day; the diff-based re-audit trailed the merge; its findings were remediated in releases shipped after the amendment was marked supported. |
 
 ### Security Posture and Threat Analysis
 
@@ -34,7 +34,7 @@ Three amendments, one question: what evidence existed before validators were ask
 
 ### Governance
 
-- **[XRPL Amendment Security Governance](XRPL-Release-Governance.md)** - **v3.1.** Seven gates for amendments, from specification through validator voting to the twelve months after activation. Every gate is anchored twice: to a published practice clause (NIST SSDF v1.1, OWASP SAMM, the NCSC's eight secure development principles, CISA Secure by Design, ENISA's supply chain guidance and SLSA v1.2), and to the clause of [XLS-0001](https://xls.xrpl.org/xls/XLS-0001-xls-process.html) it either satisfies or fills. The document carries a clause-level conformance matrix and a gate-by-gate mapping to the standards process, rather than a list of framework names. Designed for XRPL's unique architecture (maintainer-built code, validator-governed activation), and for the fact that amendments now form a parent/child graph. Community proposal, not a mandate.
+- **[XRPL Amendment Security Governance](XRPL-Release-Governance.md)** - **v3.2.** Eight gates for amendments, from specification through validator voting to the twelve months after activation. Every gate is anchored twice: to a published practice clause (NIST SSDF v1.1, OWASP SAMM, the NCSC's eight secure development principles, CISA Secure by Design, ENISA's supply chain guidance and SLSA v1.2), and to the clause of [XLS-0001](https://xls.xrpl.org/xls/XLS-0001-xls-process.html) it either satisfies or fills. The document carries a clause-level conformance matrix and a gate-by-gate mapping to the standards process, rather than a list of framework names. Designed for XRPL's unique architecture (maintainer-built code, validator-governed activation), and for the fact that amendments now form a parent/child graph. Community proposal, not a mandate.
 
 - **[XRPL vs TradFi Governance Comparison](XRPL-vs-TradFi-Governance-Comparison.md)** - A structured comparison of XRPL amendment governance against release and change management practices at Visa, SWIFT, the DTCC, and NYSE/ICE.
 
