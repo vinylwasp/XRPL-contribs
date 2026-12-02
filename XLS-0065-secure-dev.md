@@ -124,11 +124,25 @@ Source: [xrpld 3.3.0 release notes](https://xrpl.org/blog/2026/xrpld-3.3.0)
 
 ## What is not publicly visible
 
-### No public threat model
+### No public threat model, and a specification out of conformance
 
-No threat model for the vault has been published. The specification's security section, added later, is a single paragraph about closed-ended vault lock-up that points to XLS-65.4.4 for "the full lifecycle and threat analysis"; that document contains no threat analysis.
+No threat model for the vault has been published. The specification's security section is a single paragraph about closed-ended vault lock-up that points to XLS-65.4.4 for "the full lifecycle and threat analysis"; that document contains no threat analysis.
 
 Source: [XLS-65, section 5](https://xls.xrpl.org/xls/XLS-0065-single-asset-vault.html), [XLS-65.4.4](https://xls.xrpl.org/xls/XLS-0065-single-asset-vault/65.4-lending-protocol-v1_1/65.4.4-closed-ended-vault.html)
+
+The date that paragraph arrived is the more useful fact. XLS-0001 makes a `Security Considerations` section mandatory, states that "XLS submissions missing the `Security Considerations` section will be rejected", and merged on 2 December 2025. The vault specification carried no such section until 28 May 2026, when a reformatting change introduced it.
+
+Between those two dates the specification was in `Draft`, the implementation had shipped as a supported amendment in 3.1.0 on 28 January 2026, and validators were being asked to vote on an amendment whose specification did not meet the process's own mandatory requirement. That is a non-conformance, not a grandfathering case: XLS-0001's Appendix B grandfathers specifications that were already merged when the rule arrived, and the vault specification was under active revision throughout the window that followed.
+
+Sources: [XLS-0001 §4.3](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md), [XRPL-Standards PR #463, 28 May 2026](https://github.com/XRPLF/XRPL-Standards/pull/463)
+
+### Patch documents gained their security sections retroactively
+
+Every fix-amendment document in XLS-65 now carries its own `Security Considerations` section, as XLS-0001 §4.4.4.6 requires of patch documents. All of them acquired that section on 25 November 2026, in the synchronisation that also restructured the specification into nested patches.
+
+For `fixCleanup3_1_3`, `fixCleanup3_2_0` and `fixCleanup3_3_0` that is more than six months after the amendment activated, and it is after the parent entered and lost its voting countdown. The current tree reads as compliant in a way the release history was not: an auditor reading the specification today sees a complete security record, and a validator voting in August 2026 saw none of it.
+
+Source: [XLS-65 patch history, updated 2026-11-25](https://github.com/XRPLF/XRPL-Standards/tree/master/XLS-0065-single-asset-vault)
 
 ### No published invariant schedule as an artefact
 
@@ -184,6 +198,7 @@ A specification derived from an implementation cannot constrain it. Whatever XLS
 | V6 | The supported transition was self-merged and labelled trivial | 2, 5 |
 | V7 | No threat model, no invariant schedule, and no per-amendment evidence pack were published before voting | 1, 5 |
 | V8 | The specification was reconstructed from the code four days before the countdown | 0 |
+| V9 | The specification carried no `Security Considerations` section from 2 December 2025 to 28 May 2026, through the supported release and into voting, against a mandatory requirement | 0 |
 
 ## Relationship to the governance framework
 
@@ -194,6 +209,7 @@ Each finding maps to a gate in [XRPL Amendment Security Governance v3.0](./XRPL-
 - V5 and V6 are Gate 2 failures of enforcement rather than of policy, and V6 additionally needs the supported transition to be its own change class.
 - V4 is the new dependency rule: the parent should not have been counting down while `fixCleanup3_5_0` was a draft and `3_6_0` an open pull request.
 - V8 is Gate 0's normative-status question, unresolved.
+- V9 is not a recommendation but a breached requirement: XLS-0001 §4.3 already forbade the position this specification was in.
 - V3 is arguably a Gate 0 omission too: compliance semantics are part of the specification's job, not a later cleanup.
 
 ## Recommendations
