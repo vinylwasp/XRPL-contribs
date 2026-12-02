@@ -5,8 +5,6 @@
 **Status:** Discussion
 **Companion to:** [XRPL Amendment Security Governance](XRPL-Release-Governance.md)
 
-**Note (2026-03-25):** The rippled development process was independently analysed against the public repository activity (PRs, labels, milestones, discussions). The observable process is informal Git Flow with quarterly release aspirations (see [Discussion #5379](https://github.com/XRPLF/rippled/discussions/5379)) but no sprint cadence, no security labels, no security reviewer role, and no gate between "code merged to develop" and "amendment enters voting." The existing CONTRIBUTING.md and SECURITY.md provide structure for contributions and vulnerability reporting respectively, but neither addresses amendment security governance. This comparison should be read with that context.
-
 ---
 
 ## Executive Summary
@@ -65,8 +63,6 @@ The second line provides oversight, challenge, and governance. These functions d
 | **Business Management** | Own the business outcomes; accountable for risk decisions within their domain | Accept or reject residual risk for their business area |
 
 The second line's defining characteristic is **independence from execution**. The risk management function does not write code, does not deploy systems, and does not operate infrastructure. It assesses whether the first line's risk management is adequate and challenges it when it is not.
-
-> **From experience:** I've worked in organisations where the second line was genuinely independent and organisations where it was a rubber stamp. The difference is night and day. When the risk team reports to the same executive as the delivery team, "challenge" becomes "negotiation" and deadlines always win. When they have a separate reporting line and genuine authority, uncomfortable questions get asked and answered before production, not after an incident. The XRPL has neither version. It has nothing.
 
 In the context of a software release, the second line provides:
 
@@ -144,8 +140,6 @@ At every stage, an independent function has the authority to challenge, request 
 
 **The critical structural property is not that any one control is perfect. It is that multiple independent parties, with different incentives and different perspectives, each have the opportunity to catch what the others missed.**
 
-> **From experience:** I've delivered security infrastructure (EDR, PAM, SIEM) into commodities exchanges and payment networks, and I've been embedded in project teams building eBanking and trading platforms. In every one of those environments, the thing that actually catches bugs is not any single brilliant review. It is the sheer number of independent eyes. The developer misses something, the security reviewer catches it. The security reviewer misses something, the pen tester finds it. The pen tester misses something, the CAB asks an awkward question. Layers are not bureaucracy. They are how you stop the thing that everyone individually missed.
-
 ---
 
 ## 2. The XRPL Governance Model
@@ -203,26 +197,7 @@ The Release Governance Framework is designed to address both risks. Its gates ar
 
 In the traditional model, at least eight independent control functions stand between development and production (code review, security, QA, change management, risk, compliance, release management, operations). On the XRPL, **all of these functions collapse into one**: the validator operator's amendment vote.
 
-| Traditional FiServ Function | XRPL Equivalent | Assessment |
-|---|---|---|
-| **Peer code review** | GitHub PR review (open to any contributor, but in practice concentrated among maintainers) | Exists, but with evidenced gaps: self-merges, closed review loops, COMMENTED-only approvals (XLS-0056) |
-| **Security review** | No formal equivalent | No dedicated security review function. No security team. No mandatory security gate before amendment voting. |
-| **Security testing (SAST, DAST, pen test)** | No formal equivalent | No evidence of security-focused static analysis, dynamic analysis, or penetration testing in the public pipeline (XLS-0056 analysis) |
-| **QA / Test evidence** | CI-based automated tests | Exists, but limited to functional testing. No adversarial test matrix, no testnet validation requirement (pre-Gate 4 framework) |
-| **Change Advisory Board** | None | No cross-functional body assesses readiness, risk, or rollback capability before an amendment enters voting |
-| **IT Risk Management** | None | No risk management function. No risk appetite framework. No risk register for amendments. |
-| **Operational Risk Management** | None | No operational risk assessment. No impact analysis. No business continuity assessment for amendment failures. |
-| **Compliance** | None | No compliance function. No regulatory mapping. No assessment of legal or regulatory implications of protocol changes. |
-| **Information Security Governance** | None | No security policy framework. No control standards. No security architecture review board. |
-| **Enterprise Risk Management** | None | No aggregated risk view. No risk appetite statement. No board-level risk governance. |
-| **Release Management** | Informal: maintainers coordinate releases | No formal release manager role. No evidence pack requirement (pre-framework). No structured release criteria. |
-| **Operations Acceptance** | **Validator amendment vote** | This is where everything lands. The validator vote is simultaneously the security review, the risk assessment, the compliance check, the operations acceptance, and the go/no-go decision. |
-| **Post-implementation review** | None | No structured post-activation review. No lessons-learned process (until XLS-0056 forced one). |
-| **Internal Audit** | None | No independent assurance function. |
-| **External Audit** | None | No external audit of protocol governance or control effectiveness. |
-| **Board / Audit Committee** | None | No governing body with oversight accountability. XRPL Foundation exists but has no governance authority over the protocol. |
-| **Financial regulator** | None (for the protocol itself) | Individual validators or businesses built on XRPL may be regulated, but the protocol itself has no regulatory oversight. |
-| **Industry standards compliance** | None | No PCI DSS, ISO 27001, SOC 2, or equivalent certification for the protocol or its development process. |
+The mapping in [§3.1](#31-control-function-mapping) sets out all twenty-six control functions against their XRPL equivalents. Two entries carry the argument, and both are taken up below: **operations acceptance**, which has no separate stage because it is the validator vote, and **post-implementation review**, which has no equivalent at all.
 
 ### 2.4 What the Validator Vote Actually Is
 
@@ -279,16 +254,7 @@ On the XRPL, amendment activation is **irreversible**. Once ≥80% of validators
 
 This irreversibility transforms the validator vote from a deployment decision into a **permanent architectural commitment**. In traditional FiServ terms, it is not analogous to a release approval; it is analogous to a board decision to permanently adopt a new technology standard with no ability to reverse the decision if it proves flawed.
 
-Board decisions of this magnitude in a regulated institution would be supported by:
-
-- A full risk assessment with quantified impact analysis
-- Independent security assurance
-- Legal and compliance review
-- A documented risk appetite statement
-- Regulatory notification or approval (for material changes)
-- Board-level discussion with documented minutes
-
-Validator operators make equivalent decisions with none of this support.
+A regulated institution making a comparable permanent commitment would expect a quantified risk assessment, independent security assurance, legal and compliance review, a documented risk appetite statement, and regulatory notification for a material change. Validator operators make the equivalent decision with none of it.
 
 ---
 
@@ -512,15 +478,7 @@ Some gaps are inherent to the decentralised model and cannot be closed by govern
 
 ### 7.1 Reframing the Validator Role
 
-The comparison reveals that expecting validators to replicate the functions of eight traditional control teams is structurally unreasonable. The Release Governance Framework reframes the validator's role from **universal control function** to **informed decision-maker**.
-
-In this model:
-
-- **Gates 0-5** (Specification through Release Candidate) are the responsibility of the development ecosystem: maintainers, security reviewers, community threat contributors, testnet testers, and the release manager. These gates produce the evidence.
-- **Gate 6** (Amendment Activation Evidence) provides validators with the compiled evidence pack, security attestation, testnet validation summary, and validator guidance.
-- **The validator vote** becomes an informed decision based on structured evidence, not a blind trust judgment.
-
-The validator does not need to be a security expert, a risk manager, and an auditor. They need to be able to read an evidence pack and make a judgment: *"Has this amendment been subjected to adequate scrutiny? Do I trust the evidence? Are there unresolved concerns?"*
+Expecting validators to replicate the work of eight control teams is structurally unreasonable, so the framework moves the evidence production to the development ecosystem — Gates 0-5 are the work of maintainers, reviewers, threat contributors, testers and the release manager — and leaves the validator one job: reading the pack at Gate 5 and judging whether the scrutiny was adequate.
 
 ### 7.2 The Validator Decision Framework
 
@@ -552,27 +510,19 @@ The same principle should apply to the XRPL: **in the absence of security eviden
 
 ## 8. Conclusion
 
-The XRPL is functionally equivalent to a payments network, trading venue, and securities depository. Its governance model bears no structural resemblance to the governance applied to any of those systems.
+The XRPL is functionally equivalent to a payments network, a trading venue and a securities depository. Its governance bears no structural resemblance to the governance applied to any of them: in each, the path from development to production traverses independent functions with authority to block, while on the XRPL those functions collapse into the validator amendment vote.
 
-In traditional financial services, the path from development to production traverses multiple independent control functions (security, risk, compliance, change management, audit), each with defined accountability and authority to block. On the XRPL, every one of these functions collapses into a single mechanism: the validator amendment vote.
+That is not a failure of validators. It is a structural design gap, and the remedy is not to centralise governance but to produce the evidence that lets a validator decide, and to make missing evidence grounds for rejection. The XRPL cannot have a CISO, a risk committee or a regulator. It can have threat models, independent review, adversarial testing, testnet validation and evidence packs — the output of the three lines, if not the lines themselves.
 
-This is not a failure of validators. It is a structural design gap. Validators cannot reasonably be expected to replicate the work of eight specialised teams. The solution is not to centralise governance but to **produce the evidence that validators need to make informed decisions**, and to establish community norms that treat missing evidence as grounds for rejection.
-
-The Release Governance Framework addresses this by:
-
-1. **Creating the control functions** (Gates 0-4) that produce evidence analogous to what traditional first-line and second-line functions produce
-2. **Packaging the evidence** (Gate 5) into a structured artefact that validators can assess
-3. **Reframing the validator vote** (Gate 6) from a universal control function to an informed governance decision
-
-The XRPL cannot have a CISO, a risk committee, or a regulator. But it can have threat models, security reviews, adversarial testing, testnet validation, and evidence packs. The three lines of defence cannot be replicated, but the **evidence those lines produce** can be, through open community participation, structured processes, and a governance framework that makes the quality of evidence visible.
-
-The XRPL's open development model is a structural advantage that traditional FiServ cannot match: anyone can contribute, anyone can challenge, and the entire codebase is publicly auditable. But this advantage is only realised when participation is broad, review is independent, and governance norms prevent concentration from recreating the closed loops that open-source is designed to break. The current concentration of maintainer authority is a transitional state, not a permanent architecture. The governance framework is designed to work in both states, ensuring that whether the contributor base is small or large, the evidence of security scrutiny is produced, published, and available to validators.
-
-**The question is not whether the XRPL should be governed like a bank. It is whether a platform securing ~$66bn on-ledger, regulated stablecoins, and tokenised real-world assets should have governance that produces zero structured security evidence before irreversible protocol changes. The answer, on the evidence of XLS-0056, is clearly no.**
+**The question is not whether the XRPL should be governed like a bank. It is whether a platform securing ~$66bn on-ledger, regulated stablecoins and tokenised real-world assets should produce zero structured security evidence before irreversible protocol changes. On the evidence of XLS-0056, the answer is no.**
 
 ---
 
 ## Sources
+
+### Method
+
+The rippled development process was independently analysed against the public repository activity (PRs, labels, milestones, discussions). The observable process is informal Git Flow with quarterly release aspirations (see [Discussion #5379](https://github.com/XRPLF/rippled/discussions/5379)) but no sprint cadence, no security labels, no security reviewer role, and no gate between "code merged to develop" and "amendment enters voting." The existing CONTRIBUTING.md and SECURITY.md provide structure for contributions and vulnerability reporting respectively, but neither addresses amendment security governance. This comparison should be read with that context.
 
 ### Governance Frameworks
 
