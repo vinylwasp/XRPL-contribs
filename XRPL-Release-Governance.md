@@ -1,6 +1,6 @@
 # XRPL Amendment Security Governance
 
-**Version:** 3.1
+**Version:** 3.2
 **Date:** 2026-12-02
 **Author:** Chris Lethaby (Vinylwasp), with Claude Opus and Hermes Agent
 **Status:** Community proposal
@@ -15,6 +15,7 @@
 | 1.0 | 2026-02 | First draft after the XLS-0056 Batch finding. Six gates, gap analysis, adoption roadmap. |
 | 2.0 | 2026-03-25 | Rewritten from first principles. Change classification, separation of duties, gap analysis, standards alignment table. |
 | 3.0 | 2026-12-02 | Conformance revision. Every gate bound to a published practice clause; Gate 6, dependency and waiver rules added; evidence pack made a precondition; roadmap re-cut by consent required. |
+| 3.2 | 2026-12-02 | Three events, not one. Merge, build and activation separated, with the evidence for each; Gate 7 added for release integrity; Gate 2 re-based on the measured review record rather than the 2025 cases, which re-checked as having approvals before merge. |
 | 3.1 | 2026-12-02 | XLS process alignment. Gates re-anchored to XLS-0001; Gate 0 supplies sufficiency criteria for a section the process already mandates; dependency rule re-based on §4.4.4. Change log in the appendix. |
 
 ---
@@ -91,17 +92,51 @@ Any governance framework must respect these realities.
 
 ---
 
-## Proposal: Seven Gates for Amendments
+## Three Events, Not One
 
-Seven checkpoints from specification to validator voting and beyond. Each gate defines what evidence must exist and which published practice it implements. The gates apply to **amendment code** (consensus-affecting changes). Non-amendment changes continue with the existing PR review process, except where Change Classification escalates them.
+The gates below read as a single sequence of checkpoints, which makes the process look uniform. It is not. Consensus-affecting change crosses three separate events, each with its own actors, its own failure mode, and its own set of people who can cause it.
+
+| Event | What happens | Who acts | Control in this framework |
+|---|---|---|---|
+| **1. Merge** | Code enters the repository | Author, reviewer, merger | Gates 2 and 3, partly |
+| **2. Build and publish** | A tag is pushed; CI builds, signs and distributes | Any account with write access | **None** |
+| **3. Activation** | Validators signal support; the amendment enables | Validators | Gates 4, 5 and 6 |
+
+Events 1 and 3 are covered. Event 2 is not, and event 2 is the one that produces the artefact a validator installs.
+
+### Event 1: who can land code
+
+Review happens. Across the 500 most recent merges (11 August to 1 December 2026) every one of the last 100 carried an approving review before merge; 241 of the 500 were merged by their author; fifteen accounts merged anything, and two of them performed 349. There is no `CODEOWNERS` file, so no review is required from anyone with security responsibility, and the default branch carries no readable protection rule — while `ripple/smart-escrow` carries a ruleset requiring an approving review, last-push approval, signed commits and squash-only merges. The controls exist and are pointed at a side branch.
+
+### Event 2: who can ship a binary
+
+The release path is one workflow, triggered by a tag. `on-tag.yml` fires on any push of a tag matching `[0-9]+.[0-9]+.[0-9]*` and then builds and tests, uploads the libxrpl Conan recipe, builds DEB and RPM packages, signs the RPMs with a private key held in repository secrets (`NEXUS_PACKAGES_PRIVATE_KEY`), publishes to the XRPLF repositories, and pushes the container image to Docker Hub with a token.
+
+Nothing in that chain requires a second person. The tag is not a protected ref, the publish job declares no protected environment, and the key is available to whatever the workflow runs — and the workflow runs from whatever commit the tag points at. GitHub release `3.4.1` carries no assets at all: distribution is the package repositories, the Conan remote and Docker Hub, none of which the repository records.
+
+So the separation the merge gate establishes is erased one step later. The person who merged the code can tag it; the tag signs and publishes by itself. That is the default configuration rather than a hypothetical, and it takes one account with write access to exercise.
+
+### The two events not on the list
+
+Two further events deserve naming, and both are already half-covered.
+
+**The `Supported` transition** is a code change like any other, merged by one person, and it is what makes an amendment voteable. Gate 5 imposes a precondition on it and Gate 2 puts it in its own change class, but neither sits in the repository's own settings, which is where it would have to be enforced.
+
+**UNL publication** is the one act that decides whose votes count, and it sits outside every gate here. That is a boundary rather than a gap: this framework governs the code path, and the validator list is a separate trust root held by the organisations that publish one. Saying so is better than implying coverage the framework does not have.
+
+## Proposal: Eight Gates for Amendments
+
+Eight checkpoints from specification to validator voting and beyond. Each gate defines what evidence must exist and which published practice it implements. The gates apply to **amendment code** (consensus-affecting changes). Non-amendment changes continue with the existing PR review process, except where Change Classification escalates them.
 
 ```
-XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──> Validator ──> Post-activation
-  Draft       Model     Review                    Validation   Evidence      Monitoring
- (Gate 0)   (Gate 1)  (Gate 2)    (Gate 3)       (Gate 4)    (Gate 5)       (Gate 6)
+XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──> Build ──> Validator ──> Post-activation
+  Draft       Model     Review                    Validation  Release    Evidence      Monitoring
+ (Gate 0)   (Gate 1)  (Gate 2)    (Gate 3)       (Gate 4)  (Gate 7)   (Gate 5)       (Gate 6)
 ```
 
-**Normative order.** Gates are numbered, but only some are strictly ordered: 0 and 1 precede code; 2 precedes merge; 3 and 4 precede the `Supported` transition; 5 is a precondition on that transition; 6 begins at activation. R1 adds one ordering rule across amendments, below.
+Gate 7 is numbered last because renumbering would break every cross-reference in the series. It runs between Gates 4 and 5.
+
+**Normative order.** Gates are numbered, but only some are strictly ordered: 0 and 1 precede code; 2 precedes merge; 3 and 4 precede the `Supported` transition; 7 precedes publication of the release; 5 is a precondition on that transition; 6 begins at activation. R1 adds one ordering rule across amendments, below.
 
 ### Gate 0: Specification includes security considerations
 
@@ -153,22 +188,30 @@ The vault and lending specifications complied with that requirement and still mi
 
 ### Gate 2: Code review with separation of duties
 
-**What changes:** For amendment PRs:
+**What the record shows.** Review and approval happen, and happen consistently: across the 500 most recently merged pull requests (11 August to 1 December 2026), every one of the last 100 carried at least one `APPROVED` review before merge. The three cases that prompted this gate — PR #5060, #5224 and #5270 — also carried approvals before merge, on re-check. The problem is not that nobody approves.
 
-1. **No self-merge.** The PR author cannot merge their own PR. *(XLS-0056: PR #6069 was authored and merged by @ximinez. Lending: PR #5270, 18,785 additions, authored and merged by the same developer, no approving review.)*
-2. **At least one independent reviewer.** For consensus-affecting code, at least one reviewer must be outside the immediate feature team. *(XLS-0056: all Batch PRs were reviewed within a closed loop of three developers.)*
-3. **Formal approval required.** GitHub "Approved" status (not just "Commented") before merge. *(XLS-0056: PR #5060 was merged with all 4 reviewers in COMMENTED status. The lending implementation merged with zero APPROVED reviews.)*
-4. **Reviewer concerns block merge.** Unresolved concerns must be documented and addressed. *(XLS-0056: @dangell7's "This doesn't seem right" was not resolved before merge.)*
+The problem is what the approval means.
 
-**Enforcement.** These four rules are repository configuration, not maintainer policy. Branch protection on the default and release branches requires two approving reviews, blocks self-merge, and blocks merge with an unresolved change request for any PR labelled `amendment`. A rule that exists only in a document has already been tested: CONTRIBUTING.md required two approvals and the lending implementation merged without one.
+1. **No specialism.** There is no `CODEOWNERS` file, and no rule requiring a reviewer with security responsibility. A code-correctness approval satisfies the requirement. In the lending case, four approvals arrived within eighteen hours on 18,785 lines.
+2. **No independence from the feature team.** An approval from a teammate counts. XLS-0056's Batch PRs were reviewed inside a loop of three developers who between them supplied the approvals.
+3. **Concentration.** Two accounts performed 349 of those 500 merges; fifteen accounts merged at all. Every merge had an approver who was not the author, so the platform rule held; but the people who can land code also review, tag and triage it.
+
+**What changes:** four rules for amendment PRs, two of which are already met in practice and two of which are not.
+
+1. **A named security reviewer.** One approval must come from a reviewer on a published security-review roster, and the approval must say so. This is the rule that would have changed the lending merge: not more approvals, the right one.
+2. **Separation from the feature team.** At least one approver must be outside the team that wrote the change. (XLS-0056: all Batch PRs were reviewed within a closed loop of three developers.)
+3. **No author-merge on amendment paths.** The author cannot be the merger. This is not a GitHub setting — neither branch protection nor rulesets can express it — so it needs a required status check that reads `merged_by`. In the last 500 merges, 241 were author-merges.
+4. **Reviewer concerns block merge.** Unresolved change requests must be resolved or explicitly waived in writing. (XLS-0056: @dangell7's "This doesn't seem right" was never resolved.)
+
+**Enforcement.** Branch protection and rulesets on `develop` and `release/*`: two approving reviews, dismissal of stale approvals on push, and a required code-owner review through `CODEOWNERS`. This repository already demonstrates that it can do this — the ruleset guarding `ripple/smart-escrow` requires an approving review, last-push approval, signed commits and squash-only merges, while the default branch has no readable rule of any kind. The capability is present; it is applied to a side branch.
 
 **The supported transition.** The change that flips an amendment to `Supported::yes` is a separate change class with its own required review. It may not be labelled trivial, and it may not be merged by its author. In the lending case this transition was a three-line PR, self-merged, labelled trivial — and it, not the implementation PR, is what put the amendment in front of validators.
 
-**How to implement:** GitHub branch protection and rulesets on `develop` and `release`. Discussion #5379 already proposes branch model changes; this adds review requirements.
+**How to implement:** GitHub rulesets on `develop` and `release/*`; a `CODEOWNERS` entry for amendment paths; one status check for author-merge. Discussion #5379 already proposes branch model changes; this adds review requirements.
 
-**Basis:** NCSC, Protect your code repository ("All code is reviewed before it is merged into the master version of the code repository. Extra care is taken if these code changes were submitted by an individual outside the development team."); SSDF PW.7.1 (determine code review and/or analysis approach); SSDF PW.7.2 (perform review against secure coding standards; record and triage all issues); SAMM Implementation / Secure Build.
+**Basis:** NCSC, Protect your code repository ("All code is reviewed before it is merged into the master version of the code repository. Extra care is taken if these code changes were submitted by an individual outside the development team."); SSDF PW.7.1, PW.7.2; SAMM Implementation / Secure Build.
 
-**Effort:** Low. GitHub configuration.
+**Effort:** Low. Repository configuration, one `CODEOWNERS` file, one check.
 
 ### Gate 3: Adversarial testing, not just functional testing
 
@@ -290,6 +333,24 @@ For twelve months after activation the amendment owner reports incidents and nea
 
 ---
 
+### Gate 7: Release integrity
+
+**What changes:** The artefact validators install is produced by a path that needs a second person and leaves a record anyone can check.
+
+1. **Protected tags.** Creation of `refs/tags/v*` restricted to a release role, and the workflow verifies that the tagged commit is an ancestor of `develop` or `release/*` instead of trusting whoever pushed the tag.
+2. **A protected environment on the publish job.** The signing key, registry credentials and Docker token scoped to an environment with required reviewers, so that a tag push alone cannot sign.
+3. **Two-party release.** The tagger is neither the merger of the release commit nor the author of the amendment being released.
+4. **Provenance.** Build provenance attached to each artefact (SLSA v1.2, build level 2 or better), so a validator can verify origin and inputs rather than trusting the registry.
+5. **A statement on reproducibility.** Either a reproducible build, or an explicit note saying the binary is not reproducible and the validator is trusting the publisher. Silence is the one option that should not be available.
+
+**What this guards against:** an event that has not happened, which is why it reads differently from the other gates. The justification is not an incident. It is that the key which signs the package is available to any workflow run from any tagged commit, and a validator installing that package has no way to tell a release built from `develop` from one built anywhere else.
+
+**How to implement:** tag rulesets, one environment with reviewers, `actions/attest-build-provenance` on the package job, and a paragraph in SECURITY.md stating what the signature proves and what it does not.
+
+**Basis:** SSDF PS.2.1 (provide a mechanism for verifying software release integrity), PS.3.1 and PS.3.2 (archive and attest provenance); SLSA v1.2 build levels 2 and 3; NCSC guidance on artefact integrity.
+
+**Effort:** Medium. Repository settings and one workflow change, plus a decision on reproducibility.
+
 ## Amendment Dependencies
 
 An amendment must not hold, or enter, a voting countdown while any amendment that changes its behaviour is unreleased, in draft, or unvoted. Where such an amendment exists the parent is marked blocked in the amendment metadata, and the block is stated in the release notes.
@@ -306,11 +367,11 @@ The lending case is the whole argument. `fixCleanup3_1_3` through `fixCleanup3_4
 
 ## Change Classification
 
-Not every change needs all seven gates. Amendments get the full treatment. Other changes get proportional scrutiny:
+Not every change needs all eight gates. Amendments get the full treatment. Other changes get proportional scrutiny:
 
 | Class | Description | Required Gates |
 |-------|-------------|---------------|
-| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 7 |
+| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 8 |
 | **B. Protocol / Ledger State** | New ledger objects, protocol fields, serialisation, network messages | 0, 1 (scoped), 2, 3, 4, 5, 6 |
 | **C. Client / Integration** | SDK changes, tooling, documentation | 0, 2, 3 |
 | **D. Maintenance** | Bug fixes, dependency updates, refactoring | 2, 3 |
@@ -324,18 +385,23 @@ Class F exists because the loophole is real: a fix amendment is a bug fix by int
 
 ## Separation of Duties
 
-Four rules for amendment PRs. Non-negotiable, and enforced by the repository rather than by this document.
+The question is not whether code is reviewed. It is whether one person controls more than one step. Across the three events the same roles recur.
 
-| Rule | What it prevents | XLS-0056 violation |
-|------|-----------------|-------------------|
-| No self-merge | Author bias | PR #6069: authored and merged by @ximinez |
-| Independent reviewer | Closed review loops | All Batch PRs reviewed by same 3 developers |
-| Formal approval before merge | Implicit sign-off | PR #5060: 29 reviews, all COMMENTED, zero APPROVED |
-| Unresolved concerns block merge | Dismissed warnings | @dangell7's "This doesn't seem right" not resolved |
+| Act | Who does it now | A second person required? |
+|---|---|---|
+| Write the change | Author | — |
+| Approve it | A reviewer, not the author | Yes, by platform rule |
+| Merge it | Often the author | No |
+| Tag the release | Any account with write access | No |
+| Sign the build | CI, using a key any workflow run can read | No |
+| Publish to the registries | CI, same | No |
+| Vote the amendment | Validators, independently | Yes, by consensus |
 
-These are branch protection and ruleset settings: required approvals, required status checks, no self-merge, dismissal of stale approvals on new commits. They cost nothing to enable and would have prevented three of the four process failures in XLS-0056.
+Gate 2 covers the first three rows. Gate 7 covers the next three. The last row is the one the whole framework exists to inform.
 
-*Basis: NCSC, Protect your code repository; SSDF PW.7.1, PW.7.2.*
+The separation does not degrade gradually; it stops at the repository boundary. Inside it, the platform enforces that an approver is not the author. One step later the same person can create the tag that makes the pipeline sign, and nothing asks anyone else.
+
+For a validator the consequence is concrete: the binary being installed was built from a commit nobody outside the releasing organisation can verify, signed with a key whose custody is indistinguishable from "anyone with write access", and published to a registry the repository does not record. Gate 7 is the smallest set of changes that makes that sentence untrue.
 
 ---
 
@@ -377,13 +443,13 @@ The tension is internal: §4.3 makes `Final` contingent on a discussion "deemed 
 
 ### Anchors and gaps
 
-Three gates have no anchor in XLS-0001 at all: Gate 2, because code review is governed by CONTRIBUTING.md rather than the standards process; Gate 4, which is outside it entirely; and Gate 6, which is outside it too. Gate 5's evidence pack is the artefact that discharges §4.3's `Final` condition, and `Supported::yes` is not an XLS status.
+Four gates have no anchor in XLS-0001 at all: Gate 2, because code review is governed by CONTRIBUTING.md rather than the standards process; Gates 4, 6 and 7, which are outside it entirely. Gate 5's evidence pack is the artefact that discharges §4.3's `Final` condition, and `Supported::yes` is not an XLS status.
 
 Two structural points carry through the framework, and both are argued where they arise. The template's unit of analysis is the ledger entry, so a per-object invariant cannot express two objects agreeing; that is [Gate 1](#gate-1-threat-model-exists-and-is-open-to-community-contribution)'s cross-object schedule. And §4.4.4 gives patches a number, a document, a status and a validation harness, but no relationship to activation — which is why `fixCleanup3_4_0` is `Final` and activated while `SingleAssetVault`, the amendment it patches, never did, and why the ordering rule in [Amendment Dependencies](#amendment-dependencies) belongs in a new subsection of §4.4.4 rather than a separate Meta XLS.
 
 ### What this means for adoption
 
-Of the seven gates, three need nothing from the standards process: Gates 2, 3 and 4 are repository settings and testing practice on the `rippled` side. Gate 0 needs only a sufficiency checklist applied to a section the template already requires, and a named reviewer to apply it. Gates 1, 5 and 6 need artefacts that XLS-0001 either does not define or expressly declines to manage, which is why the Gate 0 checklist and Gates 1, 5 and 6 sit in Tranche 2, and the §4.4.4 ordering clause sits in Tranche 3.
+Of the eight gates, four need nothing from the standards process: Gates 2, 3, 4 and 7 are repository settings and testing practice on the `rippled` side. Gate 0 needs only a sufficiency checklist applied to a section the template already requires, and a named reviewer to apply it. Gates 1, 5 and 6 need artefacts that XLS-0001 either does not define or expressly declines to manage, which is why the Gate 0 checklist and Gates 1, 5 and 6 sit in Tranche 2, and the §4.4.4 ordering clause sits in Tranche 3.
 
 ---
 
@@ -428,7 +494,10 @@ Repository settings and publication conventions. No dependency on any other part
 
 | Action | Gate |
 |--------|------|
-| Branch protection: two approvals, no self-merge, dismissal on new commits, unresolved concerns block merge | 2 |
+| Branch protection: two approvals, dismissal on new commits, unresolved change requests block merge; `CODEOWNERS` for amendment paths | 2 |
+| Author-merge check on amendment paths (a status check, not a setting) | 2 |
+| Protected `v*` tags; publish job moved behind an environment with required reviewers | 7 |
+| `actions/attest-build-provenance` on the package job; SECURITY.md states what the signature proves | 7 |
 | Separate change class and review for the `Supported` transition | 2 |
 | Classification label required on amendment PRs; Class F added to the template | all |
 | Waiver register published with each release, with owner and expiry | 3, 6 |
@@ -583,3 +652,16 @@ v3.0's Gate 0 proposed adding a `Security Considerations` section without notici
 | R16 | New section mapping all seven gates to XLS-0001, including the three things the process explicitly declines to do | all | XLS-0001 §7.1.2 |
 | R17 | Dependency rule re-based on §4.4.4: the process now defines patches as documents, but says nothing about activation order, so enforcement needs a release-ordering rule rather than a convention | new | XLS-0001 §4.4.4 |
 | R18 | XLS-0001 added to "What Already Works"; v3.0 omitted the most important existing artefact in the process | all | XLS-0001 |
+
+### 3.2 — three events, and the release gap
+
+The gates were drawn as one sequence and reviewed as one. They are three: merge, build and publish, activation. The first and third were covered. The second — the tag-triggered build that signs and publishes the packages validators install — was covered by nothing.
+
+Gate 2 was also re-based. Its evidence was three pull requests from 2025 described as merged without approval. Re-checked against the review record, all three carried approvals before merge: PR #5060 eight, #5224 three, #5270 four. The gate survives on a different argument — approvals exist, security review does not; 241 of the last 500 merges are author-merges; no `CODEOWNERS` file requires anyone in particular to review anything — and the 2025 merge that had 212 review comments and five change requests is now evidence of the opposite of what it was cited for.
+
+| Ref | Change | Gate | Basis |
+|-----|--------|------|-------|
+| R19 | Gate 2 re-based on the measured review record, with four restated rules | 2 | SSDF PW.7.1, PW.7.2 |
+| R20 | New section separating the three events and their actors | all | — |
+| R21 | New Gate 7: release integrity — protected tags, protected environment, two-party release, provenance, a reproducibility statement | 7 | SSDF PS.2.1, PS.3.1–3.2; SLSA v1.2 L2–L3 |
+| R22 | "Separation of Duties" section replaced: it restated Gate 2, and the cross-event view was the thing missing | 2, 7 | NCSC, Protect your code repository |
