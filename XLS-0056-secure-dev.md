@@ -146,6 +146,16 @@ No public threat model was found for the Batch amendment. A useful threat model 
 
 These questions are not exotic. They follow directly from the Batch design.
 
+### Status against the XLS template
+
+One framing qualification matters for anyone reading this as a compliance failure. XLS-0001, which makes a `Security Considerations` section mandatory, was proposed on 22 September 2025 and merged on 2 December 2025. The Batch specification predates it by more than a year: the string does not appear in any revision of the specification, or anywhere in its directory history.
+
+XLS-0001 grandfathers specifications that were already merged. Appendix B.4 states that existing XLSes "will be grandfathered in for now", with the expectation that someone will later bring them into line, and Appendix B.3 preserves the numbers already claimed. So the absence described above is not a breach of the standards process by the authors. It is a fact about the specification, and therefore a fact about what validators could read before voting.
+
+Two things follow. Under the current process the same specification would be rejected at `Draft`, because §4.3 states that "XLS submissions missing the `Security Considerations` section will be rejected". And the vulnerability was found in February 2026, two months after the rule came into force, in a specification that never had to satisfy it. The rule arrived too late for Batch, and Batch's own record was never backfilled: the specification still has no security section today.
+
+Source: [XLS-0001 §4.3 and Appendix B](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md)
+
 ### No public adversarial signer-validation matrix
 
 No public test matrix was found that systematically combined:
