@@ -8,7 +8,7 @@
 
 This document reviews the publicly visible development, review, testing, and activation path for the XRPL Batch amendment, also known as XLS-0056, following the February 2026 disclosure of a critical signature-validation flaw.
 
-The official XRPL vulnerability disclosure states that, on 19 February 2026, Pranamya Keshkamat and Cantina AI identified a critical logic flaw in the Batch amendment. If Batch had activated on mainnet, the flaw could have allowed an attacker to execute inner transactions on behalf of arbitrary victim accounts without their private keys, enabling unauthorized fund transfers and ledger-state changes. The amendment had not activated on mainnet, and the issue was mitigated before funds were at risk. Version 3.1.1 of `rippled` subsequently disabled both `Batch` and `fixBatchInnerSigs`.
+On 19 February 2026, Pranamya Keshkamat and Cantina AI identified a critical logic flaw in the Batch amendment: had it activated, an attacker could have executed inner transactions on behalf of arbitrary victim accounts without their private keys. It had not activated, and version 3.1.1 of `rippled` subsequently disabled both `Batch` and `fixBatchInnerSigs`.
 Source: [XRPL Vulnerability Disclosure Report: Batch Amendment](https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026), [rippled 3.1.1 release notes](https://xrpl.org/blog/2026/rippled-3.1.1)
 
 The central technical issue was an authentication-boundary failure. Batch inner transactions are not signed directly. Instead, the outer Batch transaction and its `BatchSigners` field are responsible for authorizing the set of inner transactions. That means the signer-validation logic around `BatchSigners` is a security-critical trust boundary.
@@ -196,7 +196,7 @@ The public PR trail suggests that Batch was reviewed by knowledgeable protocol c
 
 ### Large implementation PR
 
-PR #5060 was a substantial implementation PR. Large PRs are harder to review deeply, especially when they introduce new transaction semantics, new signing behavior, ledger metadata behavior, test changes, and protocol-level rules in one package.
+A change of that shape is hard to review deeply: new transaction semantics, new signing behaviour, ledger metadata, tests and protocol rules all arrived in one package.
 Source: [XRPLF/rippled PR #5060](https://github.com/XRPLF/rippled/pull/5060)
 
 For future amendments, it may be safer to require explicit decomposition:
@@ -213,7 +213,7 @@ The signer-validation path should receive its own focused review.
 
 ### `fixBatchInnerSigs` changed the active trust boundary
 
-PR #6069 appears to have made the intended Batch design more internally consistent by ensuring inner transactions were not treated as normally signed transactions. However, that change increased reliance on `BatchSigners` validation.
+That made the design internally consistent, and increased reliance on `BatchSigners` validation in the same move.
 Source: [XRPLF/rippled PR #6069](https://github.com/XRPLF/rippled/pull/6069)
 
 A security-sensitive review would ask: “What validation layer is being removed or bypassed, and what validation layer is now solely responsible?” In this case, the answer was: direct inner transaction signature checks were no longer protective, so `checkBatchSign` needed to be demonstrably correct.
@@ -251,7 +251,7 @@ The Batch issue was discovered before activation, which is a good outcome. But t
 
 ## Impact assessment
 
-The official disclosure states that, had Batch activated, the flaw could have enabled unauthorized fund transfers and ledger-state changes from arbitrary victim accounts. That is a critical impact category for a financial ledger.
+The impact is unauthorised transfer and ledger-state change from arbitrary victim accounts — the top category for a financial ledger, not a theoretical one.
 Source: [XRPL Vulnerability Disclosure Report](https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026)
 
 It is reasonable to describe the issue as a critical authentication bypass affecting unsigned inner Batch transactions. It is also reasonable to say that the potential blast radius was ledger-wide because the vulnerable authorization path was part of a proposed consensus amendment.
