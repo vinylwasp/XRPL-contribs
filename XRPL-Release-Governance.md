@@ -12,6 +12,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.1 | 2026-12-03 | Three assurance tiers, P1–P3, keyed to change class rather than to sector. Tier declared by the publisher per release, challenged per amendment by any operator. Precedence clause added: an adopted XLS governs. |
 | 4.0 | 2026-12-03 | The gate is the publication. Build and publish split into separate events; the manifest becomes a condition of publication; Gate 5 re-addressed to the release; Gate 7 becomes the issuance control; withholding clause added. Gate numbers unchanged. |
 | 1.0 | 2026-02 | First draft after the XLS-0056 Batch finding. Six gates, gap analysis, adoption roadmap. |
 | 2.0 | 2026-03-25 | Rewritten from first principles. Change classification, separation of duties, gap analysis, standards alignment table. |
@@ -30,6 +31,7 @@ These six terms carry the whole framework, and each is used in a specific sense.
 | **Class A amendment** | Consensus, cryptographic or authentication change. Receives every gate. |
 | **Evidence pack** | The per-amendment artefact described in Gate 5. Published as part of a manifest. |
 | **Manifest** | The evidence pack for a given release, published with it. A release distributed without one is defective. |
+| **Tier** | P1, P2 or P3. The assurance level a release declares, set by the class of the most demanding change it carries. The minimum referred to elsewhere in this document is the minimum for the declared tier. |
 | **Publication** | The first moment a build is available to operators under a version identifier — package repository, container registry or announcement, whichever comes first. |
 | **Withholding** | A published commitment by operators not to vote yes on amendments first carried in a release until its manifest exists. The only enforcement this framework has, and it needs no protocol change. |
 | **Invariant** | A state property that must hold after every transaction (e.g. vault assets equal shares × price within one unit). Distinct from a test: a test checks one input, an invariant constrains all of them. |
@@ -149,11 +151,11 @@ Four changes. None renumbers a gate, because three case studies cite Gates 0–5
 
 **The quorum is the enforcement, and it is dynamic.** More than 80% of trusted validators must support an amendment, and support is counted against the whole trusted set rather than against those who happen to vote. With 35 on the UNL, 29 must actively vote yes, so seven non-yeses block and six do not. But seven is the worst case — the figure when every validator is present and would otherwise vote yes. Absence counts the same as dissent, so fewer explicit noes suffice whenever some validators are offline, abstaining, or running a build that cannot vote; a smaller UNL needs fewer still. The blocking set is not a body. It is whatever residue of the threshold the amendment happens to meet on the day, and it can be produced by neglect as easily as by refusal. No protocol change, no accreditation body, no new signer: the manifest is published by whoever ships the build, and judged by each member on their own account. What operators add is a published commitment not to vote yes on anything first carried in a release until its manifest exists — and it is not hypothetical, because in September 2026 Batch was days from activation when votes were withdrawn and the clock reset.
 
-**The vote is a CAB decision, not a vote of confidence.** A CAB does not redo the work: it checks the pack against entry criteria published in advance, and records acceptance of the residual risk. A validator's yes should be two tests — that the manifest met the laid-down minimum, and that this operator will carry what remains. The first is checkable only against a published, versioned list, which is why Gate 5 opens with the conformance statement; where no list exists, confidence in the team is the only thing a yes can mean. The second is attributable only if it is minuted: the protocol keeps a bit in a validation message, so the basis — manifest version and digest — has to be published by the operator.
+**The vote is a CAB decision, not a vote of confidence.** A CAB does not redo the work: it checks the pack against entry criteria published in advance, and records acceptance of the residual risk. A validator's yes should be two tests — that the manifest met the tier the release declared, and that this operator will carry what remains. The first is checkable only against a published, versioned list, which is why Gate 5 opens with the conformance statement; where no list exists, confidence in the team is the only thing a yes can mean. The second is attributable only if it is minuted: the protocol keeps a bit in a validation message, so the basis — manifest version and digest — has to be published by the operator.
 
 **What membership obliges.** The duty is owed by all thirty-five, not by the ones who happen to feel strongly. A validator on the UNL is not a passenger on someone else's decision, and five obligations follow — none of which needs anyone's consent:
 
-- **Vote on the manifest, not the publisher.** A yes asserts conformance and accepts the residual risk.
+- **Vote on the manifest, not the publisher.** A yes asserts conformance with the declared tier and accepts the residual risk.
 - **Record the basis.** Version, digest and date, in public.
 - **Withhold explicitly, and on the build.** Configure `no` before installing, because a default vote may be yes and abstaining afterwards is consent; and write the commitment against the whole build, since the manifest is what says which amendments it carries.
 - **Keep an exception route for fixes.** Agree in advance the reduced pack that will satisfy the quorum in an emergency, so the block is never what delays a patch.
@@ -334,7 +336,7 @@ These are floors, not sufficiency tests. When engagement thresholds are not met,
 
 **What changes:** Every release carries a manifest, published at the same moment the build becomes installable. Per amendment, it contains:
 
-- **Conformance statement:** each laid-down minimum, the artefact satisfying it, and pass or fail — so that an operator's yes can be checked against a list rather than inferred from prose
+- **Conformance statement:** each requirement of the declared tier, the artefact satisfying it, and pass or fail — so that an operator's yes can be checked against a list rather than inferred from prose
 - **Security attestation summary:** What the amendment does, what security analysis was performed, what threats were identified and mitigated, what residual risks exist, and who signed each gate
 - **Threat model and invariant schedule:** The full community-contributed artefacts from Gate 1
 - **Verification statement:** What was proved, by what method, what was modelled and bridged, and what remains unproved
@@ -411,19 +413,39 @@ The lending case is the whole argument. `fixCleanup3_1_3` through `fixCleanup3_4
 
 Not every change needs all eight gates. Amendments get the full treatment. Other changes get proportional scrutiny:
 
-| Class | Description | Required Gates |
-|-------|-------------|---------------|
-| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 8 |
-| **B. Protocol / Ledger State** | New ledger objects, protocol fields, serialisation, network messages | 0, 1 (scoped), 2, 3, 4, 5, 6 |
-| **C. Client / Integration** | SDK changes, tooling, documentation | 0, 2, 3 |
-| **D. Maintenance** | Bug fixes, dependency updates, refactoring | 2, 3 |
-| **F. Security-affecting fix** | Any change that alters validation, accounting, authorisation or freeze behaviour of an existing amendment, including fix amendments | Inherits the parent's class; never below B |
+| Class | Description | Required Gates | Tier |
+|-------|-------------|----------------|---|
+| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 8 | P3 |
+| **B. Protocol / Ledger State** | New ledger objects, protocol fields, serialisation, network messages | 0, 1 (scoped), 2, 3, 4, 5, 6 | P2 |
+| **C. Client / Integration** | SDK changes, tooling, documentation | 0, 2, 3 | P1 |
+| **D. Maintenance** | Bug fixes, dependency updates, refactoring | 2, 3 | P1 |
+| **F. Security-affecting fix** | Any change that alters validation, accounting, authorisation or freeze behaviour of an existing amendment, including fix amendments | Inherits the parent's class; never below B | P2 or higher |
 
 Gate 7 is a property of a release rather than of a change: every release shipping a Class A, B, C or F change passes it once, so the rows below list only the gates that attach to the change itself.
 
 The PR author proposes a classification. A maintainer (not the author) confirms it. If a Class C/D change touches consensus-critical paths (`src/ripple/app/tx/`, `src/ripple/consensus/`, `src/ripple/protocol/`), it escalates to Class B minimum. Any change modifying authentication/signing logic is Class A.
 
 Class F exists because the loophole is real: a fix amendment is a bug fix by intent and an amendment by effect. In the lending case the security-relevant work moved through six fix amendments, each a small diff carrying a large behavioural consequence, and none of them was routed as a security change.
+
+---
+
+## Assurance Tiers
+
+Three tiers, applied to the change rather than to the reader. The ledger is a single system carrying one aggregate risk: an insurer's policyholder is a bank's counterparty and both settle on the same ledger, so what a change needs is set by what it can do to that system, not by which regulated sector its consumers happen to sit in. There is no sector gradient inside a tier, and no operator-specific variant. One scale, applied evenly.
+
+| Tier | Declared for | What the manifest adds |
+|---|---|---|
+| **P1 Baseline** | Every release, whatever it carries | Conformance statement, named signatories, known defects, stated rollback position |
+| **P2 Regulated** | Class B and F — protocol fields, serialisation, ledger state, and security-affecting fixes | P1 + threat model, adversarial test results, testnet summary, waiver register |
+| **P3 Critical** | Class A — consensus, cryptographic, signing, activation | P2 + independent review attestation, residual risk accepted by name, build provenance |
+
+The gate set does not change: each class already specifies its gates, and Gate 7 attaches to every release. The tiers name the manifest those gates must produce, so that "the pack" is a thing an operator can demand by name rather than a paragraph in a proposal.
+
+**Declared by the publisher, challenged by anyone.** The tier is stated in the manifest and in the release note. Any operator may demand a higher tier for a named amendment; the demand is public, the reason is recorded, and if the tier is not met the operator withholds. No body decides this, no roster records who may ask, and the same amendment may be challenged by one operator and accepted by thirty-four.
+
+**A partial tier is a waiver, not a variation.** Where a requirement of the declared tier is not met, it is recorded as a waiver with an owner and an expiry, under the same rules that govern disabled checks. A tier met by waiver is a tier that has been paid for in public.
+
+**Precedence.** Where an adopted XLS differs from this framework on any of the above, the XLS governs. This document argues for a standard; it does not outrank one.
 
 ---
 
