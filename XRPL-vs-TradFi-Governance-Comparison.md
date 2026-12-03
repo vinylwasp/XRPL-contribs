@@ -1,19 +1,56 @@
-# Governance Paradigm Comparison: Traditional Financial Services vs. XRPL
+# How Much Assurance Should an Amendment Require Before It Activates?
 
-**Date:** 2026-03-05 (updated 2026-03-25)
+**Date:** 2026-03-05 (updated 2026-12-02)
 **Author:** Chris Lethaby (Vinylwasp), with Claude Opus
+**Audience:** UNL operators and voting validators — the addressee of everything below. Also amendment authors, XRPLF, and institutional adopters, who read the same evidence for their own reasons
 **Status:** Discussion
-**Companion to:** [XRPL Amendment Security Governance](XRPL-Release-Governance.md)
+**Companions:** [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — the gates, which are the assurance schedule this document argues for · [How Secure Should the XRP Ledger Be?](XRPL-How-secure-should-it-be.md) — exposure, which is the measure assurance has to be proportionate to
+
+**Framing note (2026-12-02):** This document originally asked whether XRPL governance resembles the governance of a bank, an exchange or a central securities depository, and answered that it does not. That comparison is retained below and unchanged in substance, but the question it was serving was the wrong one. Whether a system is secure *enough* is a judgement the development process reaches by weighing threats, obligations and cost; it is not a verdict an outside party can deliver, and asking for one turns the argument into a dispute about whether the ledger is safe rather than about what its process produces. This version leads with the question the comparison was always fitted to answer. Sections 1–7 are unchanged apart from the retitling of 3.1 and one consistency fix in 7.1; the opening, the title and the conclusion are new.
 
 ---
 
-## Executive Summary
+## The Question
 
-The XRP Ledger is becoming a production financial services platform. It hosts a native asset ($XRP) with a $59.4bn market capitalisation, a regulated stablecoin ($RLUSD) with $768.8m outstanding on the ledger, a decentralised exchange (DEX), automated market makers (AMMs), and a growing portfolio of real-world assets (RWAs) including U.S. Treasury tokens, diamond-backed tokens, and MiCA-compliant euro stablecoins. The transaction types, economic activity, and risk profile are functionally equivalent to those found in traditional payments networks, trading platforms, and central securities depositories.
+An amendment is not a release. A release is offered to operators who can decline it, stage it, pin it, roll it back, and wait for someone else to go first. An amendment is a single ledger-wide state change: once it reaches the activation threshold, every account, issuer, holder and integrator inherits the new rules at once, whether or not they upgraded and whether or not anyone asked them. The vote is revocable until it closes. The activation is not revocable at all.
 
-Yet the governance model that oversees software changes to this platform bears no structural resemblance to the governance applied to equivalent traditional financial infrastructure. In a regulated financial institution, the path from development to production traverses multiple independent control functions (security teams, change advisory boards, operational risk management, compliance, internal audit, external audit, and regulatory oversight), each with defined accountability, authority to block, and a mandate to challenge. On the XRPL, every one of these functions collapses into a single mechanism: the validator amendment vote.
+That asymmetry creates one obligation and only one: **the party who decides whether to activate must be given the evidence to decide.** Everything else in this document — the comparison with banks, exchanges and CSDs, the control functions, the framework — is downstream of that sentence.
 
-This document provides a structured comparison of the two paradigms. The purpose is not to argue that the XRPL should replicate a bank's governance structure (it cannot, and in many respects should not), but to make visible the control functions that exist in traditional financial services, identify which of those functions are absent or vestigial in the XRPL model, and assess the resulting risk posture for a platform that increasingly carries financial-services-grade obligations.
+So the question is not *is the XRPL secure?* It is: **what should the development process produce, for whom, and by when, before an amendment activates?**
+
+Four parts of that question do the work.
+
+**Produced by the process, not asserted about it.** "Has been reviewed" is not assurance. Assurance is an artefact that could have come out the other way: a threat model naming the adversary and the asset, a test matrix whose cases fail if the code is wrong, a review record of who read what and what they could not resolve. If nothing in the pack could have contradicted a decision to ship, the pack is decoration.
+
+**For whom.** One addressee: the operator who signs the vote. Everyone else reads the same pack for their own reasons, which is an argument for publishing it once rather than writing three documents:
+
+| Reader | What they take from it | When |
+|---|---|---|
+| **UNL operators and voting validators** — the addressee | Whether the change has been scrutinised enough to activate: threat model, adversarial test results, review record, unresolved concerns | Before the vote closes |
+| Issuers, holders and integrators | What changes under them, and what they can do about it. They cannot decline the change, only prepare for it, mitigate it, or exit | Before activation lands |
+| Supervisors, auditors and counterparties | Whether the process that produced the pack worked, tested after the fact | On request, while the change is live |
+
+**By when.** Evidence delivered after activation is a post-mortem, not assurance: the vote is the only moment at which it can still change the outcome.
+
+**Published, not private.** There is a version of this ask that costs nothing and is worth nothing: briefing validators privately, or letting the largest operators see what smaller ones do not. Confidence is not assurance. Private evidence cannot be compared across amendments, tested by anyone outside the room, or held to account once the relationship that produced it ends. The obligation is to publish, and to address the publication to the decider — which, here, means the operator running a trusted validator.
+
+## Why This Question and Not the Other One
+
+"Is the XRPL secure enough for what it carries?" cannot be answered by the people asking it: security sufficiency is a judgement the development process makes, threat by threat, with a cost attached to every control. Outsiders can challenge it; they cannot make it. Asking for a verdict anyway produces two dead ends — the critic is told that a decade of uptime settles the matter, or is heard as calling the ledger insecure, which is a claim nobody can support and nobody needs to make.
+
+What the process produces, and to whom it gives it, is observable, comparable and falsifiable, and the answer holds whatever view one takes of the ledger's safety. A process that produces no artefacts is not thereby insecure. It offers nothing to check — a different complaint, and a more tractable one. None of it needs a new authority: the artefacts are producible by the people already doing the work, against a standard they already know — evidence before deployment, proportionate to exposure, addressed to the party that bears the consequence.
+
+## Proportionate To What
+
+Assurance is not an absolute, and the regulatory vocabulary is uniformly proportionate: the same instruments require more of a systemically important settlement system than of a small payments processor. So "how much assurance" needs a measure of exposure, and there are two.
+
+The first is **blast radius**: what one activation touches. It is not the ledger's market capitalisation. It is the number of accounts whose rules change together, the issuers who cannot opt out, the supervisors who will ask an institution why it adopted the change, and the absence of a way back. A measure of that is set out in the companion exposure document.
+
+The second is **reversibility**, which is what separates this ledger from every comparator used below. A bank that ships a bad release can roll it back inside a change window. An amendment cannot be rolled back at all: the remedy is a further amendment, itself requiring a vote, itself irreversible. That is why the assurance obligation here is not one control among many. The cost of a missed defect is paid permanently, by parties who had no part in the decision.
+
+## How to Read What Follows
+
+Sections 1 to 3 compare **decision rights** — who can block, who can challenge, who is accountable, and how those collapse into a single validator vote here. That is necessary context, because it explains why nobody can compel the process to produce anything; section 3.1 is the bridge, to be read as a list of artefacts other systems must produce and this one does not. Sections 4 to 6 explain why the gap cannot be closed by replication and what can be borrowed instead. Section 7 is the argument: the validator as informed decision-maker, and the evidence that makes the decision informed.
 
 ---
 
@@ -260,9 +297,9 @@ A regulated institution making a comparable permanent commitment would expect a 
 
 ## 3. The Structural Comparison
 
-### 3.1 Control Function Mapping
+### 3.1 Assurance Artefact Mapping
 
-The following maps each traditional FiServ control function to its XRPL equivalent, with an assessment of the gap:
+The following maps each traditional FiServ control function to its XRPL equivalent, with an assessment of the gap. Read each row as an artefact the traditional process is required to produce, and ask whether this process produces it. The decision rights behind those artefacts are the subject of sections 2 and 4, and are not what this table is comparing:
 
 | Control Domain | Traditional FiServ | XRPL | Gap |
 |---|---|---|---|
@@ -478,7 +515,7 @@ Some gaps are inherent to the decentralised model and cannot be closed by govern
 
 ### 7.1 Reframing the Validator Role
 
-Expecting validators to replicate the work of eight control teams is structurally unreasonable, so the framework moves the evidence production to the development ecosystem — Gates 0-5 are the work of maintainers, reviewers, threat contributors, testers and the release manager — and leaves the validator one job: reading the pack at Gate 5 and judging whether the scrutiny was adequate.
+Expecting validators to replicate the work of eight control teams is structurally unreasonable, so the framework moves the evidence production to the development ecosystem — Gates 0–4 and Gate 7 are the work of maintainers, reviewers, threat contributors, testers and the release manager, and Gate 5 packages the result — leaving the validator one job: reading the pack at Gate 5 and the activation evidence at Gate 6, and judging whether the scrutiny was adequate.
 
 ### 7.2 The Validator Decision Framework
 
@@ -514,7 +551,7 @@ The XRPL is functionally equivalent to a payments network, a trading venue and a
 
 That is not a failure of validators. It is a structural design gap, and the remedy is not to centralise governance but to produce the evidence that lets a validator decide, and to make missing evidence grounds for rejection. The XRPL cannot have a CISO, a risk committee or a regulator. It can have threat models, independent review, adversarial testing, testnet validation and evidence packs — the output of the three lines, if not the lines themselves.
 
-**The question is not whether the XRPL should be governed like a bank. It is whether a platform securing ~$66bn on-ledger, regulated stablecoins and tokenised real-world assets should produce zero structured security evidence before irreversible protocol changes. On the evidence of XLS-0056, the answer is no.**
+**The question is not whether the XRPL should be governed like a bank, and it is not whether the ledger is secure. It is whether a process that changes the rules for every account at once — irreversibly, and without asking them — should hand the deciding validators a threat model, an adversarial test record and a review attestation before they vote, and publish them to everyone who will inherit the result. On the evidence of XLS-0056, the process produces none of the three. That is not a verdict on the ledger's safety. It is a statement about what its process owes the people who carry the consequence.**
 
 ---
 
