@@ -4,7 +4,7 @@
 **Author:** Chris Lethaby (Vinylwasp), with Claude Opus
 **Audience:** XRPL validators, developers, wallet builders, ecosystem integrators
 **Status:** Discussion, open for community contribution
-**Updated:** 2026-12-02 — new section on the regulatory view of an open-source dependency (DORA Art. 16(8)); amendment activation added to the supply chain map as a fourth chain; release-asset check re-read on the same date.
+**Updated:** 2026-12-02 — new section on the duty the adopter already has (DORA Art. 16(8)); amendment activation added to the supply chain map as a fourth chain; release-asset check re-read on the same date.
 **Companion:** [XLS-0056 Security SDLC Analysis](XLS-0056-secure-dev.md), [XRPL STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md)
 
 ---
@@ -265,9 +265,9 @@ Lock files are committed, which is correct. What is missing is `npm audit` in CI
 
 ---
 
-## The Regulated View of an Open-Source Dependency
+## The Duty the Adopter Already Has
 
-Everything above is an engineering question: is this dependency safe, and can I tell whether it changed? A supervisor asks a different one, and it has a different answer: **who is accountable for the code, and what must be evidenced before it runs in production?** Until recently that question was implicit. It is now written down, with article numbers.
+Everything above is an engineering question: is this dependency safe, and can I tell whether it changed? The institutions adopting the ledger are asked a different one, and it already has an answer in law: **what must you evidence, about code you did not write, before it runs in production?** That question was once implicit. It is now written down, with article numbers.
 
 **DORA puts source review before deployment.** Commission Delegated Regulation (EU) 2024/1774, Article 16(3), requires the institution's procedure to include source-code reviews using static and dynamic testing. Article 16(8) extends that beyond the institution's own code: "proprietary software and, where feasible, the source code provided by ICT third-party service providers or **coming from open-source projects**, are to be analysed and tested … prior to their deployment in the production environment." Recital 16 gives the reason — you review the code you acquire, including proprietary code from providers, to assess its integrity before you rely on it.
 
