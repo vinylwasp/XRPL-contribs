@@ -1,0 +1,890 @@
+{
+  "schema_version": "1.0.0",
+  "id": "xrpl-amendment-lifecycle",
+  "title": "The XRPL Amendment Lifecycle: from idea to activation",
+  "companion_markdown": "XRPL-amendment-lifecycle.md",
+  "generated": "2026-12-03",
+  "status": "internal-reference",
+  "scope": "The documented path an XRPL amendment takes from idea to activation, with the artefact each phase produces and the artefact it does not.",
+  "conventions": {
+    "documented": "Asserted on a cited primary source.",
+    "inference": "Reasoned from cited sources but not stated in them; flagged in 'inference' notes.",
+    "verified_on": "2026-12-03"
+  },
+  "thresholds": {
+    "vote_support_pct": 80,
+    "vote_support_comparator": "more than",
+    "vote_hold_days": 14,
+    "vote_reset": "any drop to 80% or below restarts the two-week period",
+    "counted_voters": "trusted validators only (UNL membership)",
+    "default_vote_source": "Feature.cpp DefaultVote; yes by default for bug fixes, no otherwise; locked after merge"
+  },
+  "vocabularies": {
+    "xls_status": [
+      "discussion (Idea|Proposal)",
+      "Draft",
+      "Final",
+      "Living",
+      "Stagnant",
+      "Deprecated",
+      "Withdrawn"
+    ],
+    "xls_rule": "An Amendment or System XLS cannot reach Final until its implementation is merged.",
+    "amendment_status_observed": [
+      "Open for Voting: <pct>",
+      "Expected: <date>",
+      "Enabled",
+      "Vetoed",
+      "Retired"
+    ],
+    "branches": {
+      "develop": "unreleased work; betas and rc1 tagged here",
+      "staging/X.Y.x": "fixes and RCs for a line",
+      "release/X.Y.x": "last public RC or release of the line"
+    }
+  },
+  "phases": [
+    {
+      "id": "P0",
+      "index": 0,
+      "name": "Ideation",
+      "actor": "anyone",
+      "purpose": "Form an idea for a protocol change, or identify a defect that needs one.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Open a discussion in XRPLF/XRPL-Standards discussions before writing code",
+          "artefact": "discussion thread titled Idea or Proposal",
+          "source": "s_contribute_code"
+        }
+      ],
+      "artefacts": [
+        "discussion thread"
+      ],
+      "evidence_present": [
+        "public thread"
+      ],
+      "evidence_absent": [
+        "intake criteria",
+        "security pre-screen",
+        "register of work in progress",
+        "link from bug reports to the discussion they require"
+      ],
+      "sources": [
+        "s_contribute_code",
+        "s_xls_contributing"
+      ]
+    },
+    {
+      "id": "P1",
+      "index": 1,
+      "name": "Proposal and Draft XLS",
+      "actor": "author; XLS editors",
+      "purpose": "Turn the idea into a numbered, tracked specification.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Open a PR adding a Draft XLS with the required preamble and sections",
+          "artefact": "Draft XLS",
+          "source": "s_xls_contributing"
+        },
+        {
+          "n": 2,
+          "action": "Editors review for completeness, formatting and clarity; assign XLS number",
+          "artefact": "assigned number and Draft status",
+          "source": "s_xls_contributing"
+        },
+        {
+          "n": 3,
+          "action": "Promote Draft to Final or Living; for Amendment/System XLSes only after the implementation merges",
+          "artefact": "status change",
+          "source": "s_xls_contributing"
+        }
+      ],
+      "artefacts": [
+        "numbered XLS with preamble",
+        "status field"
+      ],
+      "evidence_present": [
+        "public specification",
+        "editor review for format and clarity"
+      ],
+      "evidence_absent": [
+        "required threat model",
+        "required security section beyond format",
+        "any security review in the editors' remit"
+      ],
+      "note_inversion": "Specification is canonical only after the code exists, so a pre-implementation reader is reading a Draft by design.",
+      "sources": [
+        "s_xls_contributing",
+        "s_xls_1"
+      ]
+    },
+    {
+      "id": "P2",
+      "index": 2,
+      "name": "Amendment classification",
+      "actor": "author",
+      "purpose": "Decide whether the change modifies transaction processing and therefore needs an amendment.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Apply the documented three-part test: ledger rules with different outcomes, add/remove transactions, consensus effects",
+          "artefact": "classification decision recorded only in code",
+          "source": "s_contribute_code"
+        }
+      ],
+      "artefacts": [
+        "Feature.cpp entry with Supported=no",
+        "Feature.h numFeatures increment"
+      ],
+      "evidence_present": [
+        "code-level presence of a feature flag"
+      ],
+      "evidence_absent": [
+        "recorded rationale outside the code",
+        "review of the classification by anyone with a security remit",
+        "published list of changes judged not to need an amendment"
+      ],
+      "sources": [
+        "s_contribute_code"
+      ]
+    },
+    {
+      "id": "P3",
+      "index": 3,
+      "name": "Design considerations",
+      "actor": "author",
+      "purpose": "Answer ten documented mechanical questions before coding.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Work through the ten questions (processing effects, ledger entries, hash/format, consensus set, invariants, computation, data space and cost, fund movement, Batch inner-transaction eligibility, permission delegation)",
+          "artefact": "answers, not required to be written down",
+          "source": "s_contribute_code"
+        }
+      ],
+      "artefacts": [
+        "design decisions embedded in code"
+      ],
+      "evidence_present": [
+        "a documented question set"
+      ],
+      "evidence_absent": [
+        "adversary or threat model",
+        "attack surface statement",
+        "failure-mode analysis",
+        "interaction analysis with pending amendments",
+        "published answers"
+      ],
+      "sources": [
+        "s_contribute_code"
+      ]
+    },
+    {
+      "id": "P4",
+      "index": 4,
+      "name": "Implementation and pull request",
+      "actor": "author; reviewers; maintainers",
+      "purpose": "Write the code and get it merged into develop.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Fork or branch; run unit and integration tests",
+          "artefact": "branch; test runs",
+          "source": "s_contribute_code"
+        },
+        {
+          "n": 2,
+          "action": "Open a draft PR early, then a real PR based on develop",
+          "artefact": "pull request",
+          "source": "s_rippled_contributing"
+        },
+        {
+          "n": 3,
+          "action": "Obtain approvals from at least two reviewers",
+          "artefact": "approvals",
+          "source": "s_rippled_contributing"
+        },
+        {
+          "n": 4,
+          "action": "Squash-merge to keep develop linear",
+          "artefact": "merge commit",
+          "source": "s_rippled_contributing"
+        }
+      ],
+      "artefacts": [
+        "merged commit",
+        "two approvals",
+        "signed branch tips",
+        "CI run selected by PR labels"
+      ],
+      "evidence_present": [
+        "peer review count",
+        "CI",
+        "unit tests"
+      ],
+      "evidence_absent": [
+        "security reviewer role",
+        "independence requirement for reviewers",
+        "adversarial or negative-test matrix",
+        "record of what was attacked"
+      ],
+      "sources": [
+        "s_rippled_contributing",
+        "s_contribute_code"
+      ]
+    },
+    {
+      "id": "P5",
+      "index": 5,
+      "name": "Merge and devnet",
+      "actor": "maintainers; testers",
+      "purpose": "Lock the amendment's code path and exercise it on Devnet.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "On merge, Supported becomes yes and DefaultVote is locked; later problems require a new PR",
+          "artefact": "locked default vote",
+          "source": "s_contribute_code"
+        },
+        {
+          "n": 2,
+          "action": "Test on Devnet, which carries experimental amendments and resets periodically",
+          "artefact": "devnet build; no report",
+          "source": "s_devnet_testing"
+        }
+      ],
+      "artefacts": [
+        "devnet build",
+        "locked DefaultVote"
+      ],
+      "evidence_present": [
+        "a test environment exists"
+      ],
+      "evidence_absent": [
+        "published test report",
+        "who tested what, and what failed"
+      ],
+      "sources": [
+        "s_contribute_code",
+        "s_devnet_testing"
+      ]
+    },
+    {
+      "id": "P6",
+      "index": 6,
+      "name": "Release",
+      "actor": "maintainers; QE",
+      "purpose": "Turn develop into a tagged, distributable build.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Tag betas on develop",
+          "artefact": "X.Y.0-bN tags",
+          "source": "s_releasing"
+        },
+        {
+          "n": 2,
+          "action": "Tag rc1 on develop and create staging/X.Y.x and release/X.Y.x from it; QE begins",
+          "artefact": "rc1 tag, two branches",
+          "source": "s_releasing"
+        },
+        {
+          "n": 3,
+          "action": "Freeze: large changes stop two weeks before rc1; only critical stabilisation after",
+          "artefact": "frozen line",
+          "source": "s_releasing"
+        },
+        {
+          "n": 4,
+          "action": "Iterate rcN on staging, fast-forward to release",
+          "artefact": "rcN tags",
+          "source": "s_releasing"
+        },
+        {
+          "n": 5,
+          "action": "Tag the final, merge back into develop",
+          "artefact": "final tag; merge-back PR",
+          "source": "s_releasing"
+        },
+        {
+          "n": 6,
+          "action": "Publish packages; publish a blog announcement",
+          "artefact": "tagged GitHub release with zero assets; package registry artefacts",
+          "source": "s_rippled_releases"
+        }
+      ],
+      "artefacts": [
+        "signed tag",
+        "GitHub release object with zero binary assets",
+        "packages from repos.ripple.com",
+        "release blog post"
+      ],
+      "evidence_present": [
+        "signed tag",
+        "documented branch discipline",
+        "private handling of security fixes until publication"
+      ],
+      "evidence_absent": [
+        "SBOM",
+        "build provenance beyond the tag",
+        "attestation",
+        "test summary",
+        "structured statement of which amendments a release contains"
+      ],
+      "sources": [
+        "s_releasing",
+        "s_rippled_releases",
+        "s_installation",
+        "s_xrpld_341"
+      ]
+    },
+    {
+      "id": "P7",
+      "index": 7,
+      "name": "Operator adoption",
+      "actor": "validator operators",
+      "purpose": "Install or upgrade to a build containing the amendment.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Install or upgrade from a package, container or source build; automatic updates are an option",
+          "artefact": "running server on version N",
+          "source": "s_installation"
+        },
+        {
+          "n": 2,
+          "action": "If the build lacks code for an enabled amendment, the server becomes amendment blocked",
+          "artefact": "amendment-blocked state",
+          "source": "s_amendments"
+        }
+      ],
+      "artefacts": [
+        "running version per validator"
+      ],
+      "evidence_present": [
+        "observable version distribution via public validators"
+      ],
+      "evidence_absent": [
+        "notice that a state change is due",
+        "per-amendment artefact at adoption time",
+        "requirement to know what a build contains before installing"
+      ],
+      "sources": [
+        "s_installation",
+        "s_amendments",
+        "s_xrpscan"
+      ]
+    },
+    {
+      "id": "P8",
+      "index": 8,
+      "name": "Voting",
+      "actor": "trusted validators",
+      "purpose": "Signal support per amendment; only trusted validators count.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "Configure [amendments] or [features], or accept DefaultVote",
+          "artefact": "vote configuration",
+          "source": "s_amendments"
+        },
+        {
+          "n": 2,
+          "action": "Send votes in validation messages on ledger -1; interpreted on the flag ledger",
+          "artefact": "tfGotMajority / tfLostMajority flags",
+          "source": "s_amendments"
+        },
+        {
+          "n": 3,
+          "action": "Hold more than 80% for two weeks; any drop restarts the clock",
+          "artefact": "majority, then eligibility",
+          "source": "s_amendments"
+        }
+      ],
+      "artefacts": [
+        "vote",
+        "support percentage",
+        "projected activation date"
+      ],
+      "evidence_present": [
+        "public vote percentages and expected dates"
+      ],
+      "evidence_absent": [
+        "evidence pack",
+        "structured summary of analysis",
+        "statement of unresolved concerns",
+        "record of who reviewed what"
+      ],
+      "sources": [
+        "s_amendments",
+        "s_known_amendments"
+      ]
+    },
+    {
+      "id": "P9",
+      "index": 9,
+      "name": "Activation and after",
+      "actor": "protocol; all participants",
+      "purpose": "Apply the new rules to every account, then eventually retire the old code path.",
+      "steps": [
+        {
+          "n": 1,
+          "action": "EnableAmendment pseudo-transaction applies the rules at a ledger index",
+          "artefact": "ledger entry for the amendment",
+          "source": "s_amendments"
+        },
+        {
+          "n": 2,
+          "action": "Servers without the code become amendment blocked",
+          "artefact": "blocked servers",
+          "source": "s_amendments"
+        },
+        {
+          "n": 3,
+          "action": "After two years on Mainnet, retire under XLS-11; pre-amendment code is removed",
+          "artefact": "retired amendment",
+          "source": "s_xls_11"
+        },
+        {
+          "n": 4,
+          "action": "Publish vulnerability disclosure reports for defects found later",
+          "artefact": "disclosure report",
+          "source": "s_disclosure_341"
+        }
+      ],
+      "artefacts": [
+        "ledger record",
+        "retirement",
+        "disclosure reports"
+      ],
+      "evidence_present": [
+        "on-ledger record that the amendment exists",
+        "post-hoc disclosure for defects found"
+      ],
+      "evidence_absent": [
+        "rollback path",
+        "required post-activation review of what was activated"
+      ],
+      "sources": [
+        "s_amendments",
+        "s_xls_11",
+        "s_disclosure_341"
+      ]
+    }
+  ],
+  "gates_proposed": [
+    {
+      "gate": 0,
+      "name": "specification security considerations",
+      "phase_id": "P1"
+    },
+    {
+      "gate": 1,
+      "name": "threat model and invariant schedule",
+      "phase_id": "P3"
+    },
+    {
+      "gate": 2,
+      "name": "review with separation of duties",
+      "phase_id": "P4"
+    },
+    {
+      "gate": 3,
+      "name": "adversarial testing",
+      "phase_id": "P4"
+    },
+    {
+      "gate": 4,
+      "name": "testnet validation",
+      "phase_id": "P5"
+    },
+    {
+      "gate": 7,
+      "name": "release integrity",
+      "phase_id": "P6"
+    },
+    {
+      "gate": 5,
+      "name": "structured evidence pack for validators",
+      "phase_id": "P8"
+    },
+    {
+      "gate": 6,
+      "name": "activation evidence and monitoring",
+      "phase_id": "P9"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G1",
+      "absent": "single end-to-end process document",
+      "phase_id": null,
+      "consequence": "ten handovers, no one place stating what each must produce"
+    },
+    {
+      "id": "G2",
+      "absent": "threat model requirement",
+      "phase_id": "P1/P3",
+      "consequence": "no adversary is named at any point"
+    },
+    {
+      "id": "G3",
+      "absent": "security reviewer role",
+      "phase_id": "P4",
+      "consequence": "two approvals is a count, not a qualification"
+    },
+    {
+      "id": "G4",
+      "absent": "adversarial test matrix",
+      "phase_id": "P4",
+      "consequence": "tests must pass; nothing records what was attacked"
+    },
+    {
+      "id": "G5",
+      "absent": "test report",
+      "phase_id": "P5",
+      "consequence": "devnet is used, not evidenced"
+    },
+    {
+      "id": "G6",
+      "absent": "build provenance and SBOM",
+      "phase_id": "P6",
+      "consequence": "signed tag, zero assets, packages from a private registry"
+    },
+    {
+      "id": "G7",
+      "absent": "notice to operators",
+      "phase_id": "P7",
+      "consequence": "adoption without a per-amendment artefact"
+    },
+    {
+      "id": "G8",
+      "absent": "evidence pack at the vote",
+      "phase_id": "P8",
+      "consequence": "the binding decision is made on source code alone"
+    },
+    {
+      "id": "G9",
+      "absent": "rollback",
+      "phase_id": "P9",
+      "consequence": "remedy is another irreversible amendment"
+    },
+    {
+      "id": "G10",
+      "absent": "post-activation review",
+      "phase_id": "P9",
+      "consequence": "only defects found later are examined"
+    }
+  ],
+  "worked_examples": [
+    {
+      "id": "E1",
+      "name": "Batch near-miss, September-October 2026",
+      "summary": "BatchV1_1 held majority and was scheduled to activate 2026-09-29. A finding rated low in the Sherlock attackathon was re-verified as incomplete; a cross-version consensus risk was then identified and severity raised to blocker. Votes were pulled, the clock reset, a fix amendment shipped first.",
+      "timeline": [
+        {
+          "date": "2026-09-18",
+          "event": "Fix confirmed incomplete; public PR rippled#8248 opened"
+        },
+        {
+          "date": "2026-09-21",
+          "event": "Downstream SDK and indexer impact assessed"
+        },
+        {
+          "date": "2026-09-22",
+          "event": "Consensus risk identified; severity raised to blocker; decision to pull BatchV1_1 votes"
+        },
+        {
+          "date": "2026-09-23/24",
+          "event": "Ripple and Vet withdraw votes; fix reviewed by three named engineers; merged into 3.4.1-rc3"
+        },
+        {
+          "date": "2026-09-25",
+          "event": "xrpld 3.4.1 released; fixBatchV1_2 and BatchV1_1 enter two-week periods roughly 30 minutes apart"
+        },
+        {
+          "date": "2026-10-09",
+          "event": "Both activate on Mainnet; disclosure report published"
+        }
+      ],
+      "coordination_quote": "The fix and voting strategy was discussed with members of the XRPL Foundation, xrpld maintainers, and the UNL before the approach was adopted.",
+      "lesson": "The vote functioned as a brake because a defect was found and because vote holders were reachable. No step required them to be shown evidence.",
+      "sources": [
+        "s_disclosure_341"
+      ]
+    },
+    {
+      "id": "E2",
+      "name": "Emergency release 3.4.1",
+      "summary": "Same release carried a critical payment-engine integer overflow that could mint XRP, reported via the bug bounty on 2026-09-22.",
+      "data_quality_notes": [
+        "disclosure dates the release 2026-09-25; GitHub release object dated 2026-10-10",
+        "custom and audit tags (3.5.0-custom-7, supported_audit_aug26) share the release tag namespace"
+      ],
+      "lesson": "The public record of why a release mattered can arrive after the network has taken it.",
+      "sources": [
+        "s_disclosure_341",
+        "s_xrpld_341",
+        "s_rippled_releases"
+      ]
+    }
+  ],
+  "observed": {
+    "as_of": "2026-12-03",
+    "registered_validators": 207,
+    "unl_validators": 35,
+    "versions": {
+      "3.4.1": 172,
+      "3.5.0-RC.6": 22,
+      "3.5.0-beta.0": 3,
+      "3.5.0-RC.7": 2,
+      "other_or_unidentified": 8
+    },
+    "unl_all_on": "3.4.1",
+    "non_unl_on_prerelease": 27,
+    "releases": {
+      "3.3.0": "2026-08-06",
+      "3.4.0": "2026-09-17",
+      "3.4.1": "2026-09-25 (disclosure) / 2026-10-10 (GitHub release object)"
+    },
+    "github_release_assets": "0 for 3.3.0, 3.4.0 and 3.4.1",
+    "sources": [
+      "s_xrpscan",
+      "s_rippled_releases"
+    ]
+  },
+  "open_questions": [
+    "Whether Gate 7 (release integrity) has ever been exercised in practice; no published instance found.",
+    "Whether the 8 validators on unidentified builds matter for any threshold.",
+    "Whether any XLS has been refused at Draft for lacking security content.",
+    "Whether the two-week freeze and QE process produce any artefact that a third party can read."
+  ],
+  "sources": [
+    {
+      "id": "s_contribute_code",
+      "title": "Contribute Code",
+      "url": "https://xrpl.org/resources/contribute-code",
+      "kind": "process",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_xls_contributing",
+      "title": "XLS contributing guide",
+      "url": "https://github.com/XRPLF/XRPL-Standards/blob/master/CONTRIBUTING.md",
+      "kind": "process",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_xls_1",
+      "title": "XLS-0001, the XLS process",
+      "url": "https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md",
+      "kind": "standard",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_xls_11",
+      "title": "XLS-0011, retiring amendments",
+      "url": "https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0011-retiring-amendments/README.md",
+      "kind": "standard",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_standards_discussions",
+      "title": "XRPL-Standards discussions",
+      "url": "https://github.com/XRPLF/XRPL-Standards/discussions",
+      "kind": "forum",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_rippled_contributing",
+      "title": "rippled CONTRIBUTING",
+      "url": "https://github.com/XRPLF/rippled/blob/develop/CONTRIBUTING.md",
+      "kind": "process",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_releasing",
+      "title": "rippled RELEASING",
+      "url": "https://github.com/XRPLF/rippled/blob/develop/RELEASING.md",
+      "kind": "process",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_rippled_security",
+      "title": "rippled SECURITY",
+      "url": "https://github.com/XRPLF/rippled/blob/develop/SECURITY.md",
+      "kind": "process",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_rippled_releases",
+      "title": "rippled releases (tags, dates, assets)",
+      "url": "https://github.com/XRPLF/rippled/releases",
+      "kind": "registry",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_amendments",
+      "title": "Amendments, including amendment blocking",
+      "url": "https://xrpl.org/docs/concepts/networks-and-servers/amendments",
+      "kind": "concept",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_known_amendments",
+      "title": "Known amendments and status",
+      "url": "https://xrpl.org/resources/known-amendments",
+      "kind": "registry",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_amendments_entry",
+      "title": "Amendments ledger entry",
+      "url": "https://xrpl.org/docs/references/protocol/ledger-data/ledger-entry-types/amendments",
+      "kind": "reference",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_feature_method",
+      "title": "feature admin method",
+      "url": "https://xrpl.org/docs/references/http-websocket-apis/admin-api-methods/status-and-debugging-methods/feature",
+      "kind": "reference",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_devnet_testing",
+      "title": "Test pre-release transaction types on Devnet",
+      "url": "https://xrpl.org/docs/tutorials/advanced-developer-topics/protocol-development/testing-devnet-features",
+      "kind": "tutorial",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_installation",
+      "title": "Installation",
+      "url": "https://xrpl.org/docs/infrastructure/installation",
+      "kind": "operations",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_migrate",
+      "title": "Migrate from rippled to xrpld",
+      "url": "https://xrpl.org/docs/infrastructure/installation/migrate-to-xrpld",
+      "kind": "operations",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_run_validator",
+      "title": "Run xrpld as a validator",
+      "url": "https://xrpl.org/docs/infrastructure/configuration/server-modes/run-xrpld-as-a-validator",
+      "kind": "operations",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_server_modes",
+      "title": "xrpld server modes",
+      "url": "https://xrpl.org/docs/concepts/networks-and-servers/xrpld-server-modes",
+      "kind": "concept",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_xrpscan",
+      "title": "XRPScan validator registry",
+      "url": "https://xrpscan.com/validators",
+      "kind": "observability",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_disclosure_341",
+      "title": "Vulnerability disclosure: Batch and XRP overflow, xrpld 3.4.1",
+      "url": "https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-20261009",
+      "kind": "incident",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_disclosure_feb2026",
+      "title": "Vulnerability disclosure: Batch inner transaction execution, February 2026",
+      "url": "https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026",
+      "kind": "incident",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_xrpld_341",
+      "title": "Release 3.4.1 announcement",
+      "url": "https://xrpl.org/blog/2026/xrpld-3.4.1",
+      "kind": "release",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_xrpld_340",
+      "title": "Release 3.4.0 announcement",
+      "url": "https://xrpl.org/blog/2026/xrpld-3.4.0",
+      "kind": "release",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_bug_bounty",
+      "title": "Bug bounty and responsible disclosure",
+      "url": "https://xrpl.org/blog/2020/rippled-1.5.0#bug-bounties-and-responsible-disclosures",
+      "kind": "programme",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_attackathon",
+      "title": "XRPL Lending Protocol attackathon (Immunefi)",
+      "url": "https://immunefi.com/audit-competition/xrpl-ripple-attackathon/information/",
+      "kind": "programme",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_llms_txt",
+      "title": "xrpl.org documentation index for LLMs",
+      "url": "https://xrpl.org/llms.txt",
+      "kind": "index",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_docs",
+      "title": "XRPL documentation",
+      "url": "https://xrpl.org/docs",
+      "kind": "index",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_develop",
+      "title": "XRPL developer portal",
+      "url": "https://xrpl.org/develop",
+      "kind": "index",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_grants",
+      "title": "XRPL Grants",
+      "url": "https://xrplgrants.org/",
+      "kind": "funding",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_dev_funding",
+      "title": "Developer funding",
+      "url": "https://xrpl.org/community/developer-funding",
+      "kind": "funding",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_permission_delegation",
+      "title": "Permission delegation",
+      "url": "https://xrpl.org/docs/concepts/accounts/permission-delegation",
+      "kind": "concept",
+      "accessed": "2026-12-03"
+    },
+    {
+      "id": "s_batch",
+      "title": "Batch transactions",
+      "url": "https://xrpl.org/docs/concepts/transactions/batch-transactions",
+      "kind": "concept",
+      "accessed": "2026-12-03"
+    }
+  ]
+}
