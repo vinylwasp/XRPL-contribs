@@ -22,16 +22,16 @@ Everything below is derived from public artefacts — pull requests, release not
 | [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) | What is on the ledger, and what does that require of the institutions using it? | 4.6k | Mar 2026 |
 | [XRPL Protocol: STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md) | What are the threats, who mounts them, and where do the chains form? | 5.0k | Mar 2026 |
 | [XRPL Supply Chain Security Analysis](XRPL-Supply-Chain-Security-Analysis.md) | What are the four supply chains into a validator, and what has already gone wrong in them? | 2.8k | Mar 2026 |
-| [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — v4.1 | What must a release carry before operators install it, gate by gate? | 12k | Dec 2026 |
+| [Assurance Before Activation](XRPL-Release-Governance.md) | What must a release carry before operators install it, and who can refuse to install it? | 2k | Dec 2026 |
 | [How Much Assurance Should an Amendment Require?](XRPL-How-much-assurance-should-an-amendment-require.md) | What must an amendment prove before it activates, and what does a bank's release process produce that this one does not? | 5.8k | Dec 2026 |
 
-About 42,000 words in total. No document assumes you have read another, but three of them build on each other, and the reading paths below say which.
+About 34,000 words in total. No document assumes you have read another, but three of them build on each other, and the reading paths below say which.
 
 ## Where to start
 
-**If you are a validator or UNL operator** — [How Much Assurance Should an Amendment Require?](XRPL-How-much-assurance-should-an-amendment-require.md) is written to you as its addressee: what an amendment should have to prove before it activates, why the upgrade is the first gate and the vote the second, and what a bank's release process produces that this one does not. [Gate 5 of the governance proposal](XRPL-Release-Governance.md#gate-5-structured-evidence-for-validators) is the checklist form of it, and the [vault case study](XLS-0065-secure-dev.md) is the worked example of a vote withdrawn for exactly those reasons. Its findings table is two minutes; the whole document is half an hour.
+**If you are a validator or UNL operator** — [How Much Assurance Should an Amendment Require?](XRPL-How-much-assurance-should-an-amendment-require.md) is written to you as its addressee: what an amendment should have to prove before it activates, why the upgrade is the first gate and the vote the second, and what a bank's release process produces that this one does not. [The manifest in the governance proposal](XRPL-Release-Governance.md#4-the-manifest) is the checklist form of it, and the [vault case study](XLS-0065-secure-dev.md) is the worked example of a vote withdrawn for exactly those reasons. Its findings table is two minutes; the whole document is half an hour.
 
-**If you work on `rippled` or the XLS process** — [Gates 2](XRPL-Release-Governance.md#gate-2-code-review-with-separation-of-duties), [3](XRPL-Release-Governance.md#gate-3-adversarial-testing-not-just-functional-testing) and [7](XRPL-Release-Governance.md#gate-7-release-integrity) are repository settings and testing practice that need nothing from the standards process. The vault's [section on why the specification is written second](XLS-0065-secure-dev.md#why-the-specification-is-written-second-and-what-can-be-written-first) is the part I would argue with hardest if I were you.
+**If you work on `rippled` or the XLS process** — Gates 2, 3 and 7 in [the artefact table](XRPL-Release-Governance.md#5-the-eight-artefacts) are repository settings and testing practice that need nothing from the standards process. The vault's [section on why the specification is written second](XLS-0065-secure-dev.md#why-the-specification-is-written-second-and-what-can-be-written-first) is the part I would argue with hardest if I were you.
 
 **If you are assessing the XRPL from outside** — read [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) first for the exposure, then the assurance question for what would be proportionate to it. The governance proposal assumes both, and is written for people inside the process.
 
@@ -61,7 +61,7 @@ Released under [CC0 1.0](LICENSE): public domain, no permission needed to quote,
 
 If you need a citation:
 
-> Lethaby, C. (2026). *XRPL Amendment Security Governance*, v4.1. GitHub: vinylwasp/XRPL-contribs.
+> Lethaby, C. (2026). *Assurance Before Activation*. GitHub: vinylwasp/XRPL-contribs.
 
 Corrections are the most useful thing you can send. A pull request, an issue, or a message with the artefact I missed — all three work, and the record of what changed is kept in each document.
 
