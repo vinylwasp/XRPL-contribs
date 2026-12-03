@@ -19,7 +19,7 @@ Everything below is derived from public artefacts — pull requests, release not
 | [XLS-0056 Batch: Security SDLC Analysis](XLS-0056-secure-dev.md) | What does an amendment look like when the security controls are simply absent? | 3.9k | Jun 2026 |
 | [XLS-0065 Single Asset Vault: Security SDLC Analysis](XLS-0065-secure-dev.md) | What happens when every control exists but each one runs after the code has merged? | 5.6k | Dec 2026 |
 | [XLS-0066 Lending Protocol: Security SDLC Analysis](XLS-0066-secure-dev.md) | What happens when the controls exist, the re-audit trails the merge, and the findings land after support? | 3.4k | Dec 2026 |
-| [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) | What is on the ledger, who is exposed to it, and what do the institutions protecting comparable value have to do about it? | 4.6k | Mar 2026 |
+| [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) | What is on the ledger, and what does that require of the institutions using it? | 4.6k | Mar 2026 |
 | [XRPL Protocol: STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md) | What are the threats, who mounts them, and where do the chains form? | 5.0k | Mar 2026 |
 | [XRPL Supply Chain Security Analysis](XRPL-Supply-Chain-Security-Analysis.md) | What are the four supply chains into a validator, and what has already gone wrong in them? | 2.8k | Mar 2026 |
 | [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — v3.2 | What evidence should exist before a validator is asked to vote, gate by gate? | 10.4k | Dec 2026 |
