@@ -308,7 +308,7 @@ This is not a centralised approval gate. Validator voting is sovereign. This gat
 
 **How to implement:** Publish evidence packs in the XRPL-Standards repository alongside XLS specs. Announce through validator communication channels. Generate the pack from the gate artefacts rather than writing it fresh.
 
-**Basis:** CISA et al., Secure by Design (take ownership of customer security outcomes; embrace radical transparency and accountability, demonstrated to customers and the public); SSDF PS.3.1 (securely archive the necessary files and supporting data, including integrity and provenance information, for each release); SSDF PS.3.2 (collect, safeguard, maintain and share provenance data, preferably in standards-based formats); SAMM Governance / Policy and Compliance.
+**Basis:** CISA et al., Secure by Design (take ownership of customer security outcomes; embrace radical transparency and accountability, demonstrated to customers and the public); SSDF PS.3.1 (securely archive the necessary files and supporting data, including integrity and provenance information, for each release); SSDF PS.3.2 (collect, safeguard, maintain and share provenance data, preferably in standards-based formats); SAMM Governance / Policy and Compliance. The pack is also the artefact a regulated adopter needs in order to meet its own obligations: Commission Delegated Regulation (EU) 2024/1774, Article 16(8), requires source code "coming from open-source projects" to be analysed and tested "prior to their deployment in the production environment", and the pack is what makes that possible for a change the adopter did not write and cannot schedule.
 
 **Effort:** Low per amendment once the schema exists. Medium to establish it.
 
@@ -590,6 +590,10 @@ Two notes on currency. SLSA v1.0 and v1.1 are marked retired by the SLSA project
 - [Discussion #5379: Revisiting the release process](https://github.com/XRPLF/rippled/discussions/5379)
 - [PR #5060, Batch (XLS-56)](https://github.com/XRPLF/rippled/pull/5060)
 - [PR #6069, fixBatchInnerSigs](https://github.com/XRPLF/rippled/pull/6069)
+
+### Regulation
+
+- [Commission Delegated Regulation (EU) 2024/1774 (DORA ICT risk management RTS), Art. 16](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401774) — source-code review and pre-deployment testing, including open-source code
 
 ### Standards
 
