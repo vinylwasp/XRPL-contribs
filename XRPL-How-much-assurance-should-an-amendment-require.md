@@ -4,7 +4,7 @@
 **Author:** Chris Lethaby (Vinylwasp), with Claude Opus
 **Audience:** UNL operators and voting validators — the addressee of everything below. Also amendment authors, XRPLF, and institutional adopters, who read the same evidence for their own reasons
 **Status:** Discussion
-**Companions:** [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — the gates, which are the assurance schedule this document argues for · [How Secure Should the XRP Ledger Be?](XRPL-How-secure-should-it-be.md) — exposure, which is the measure assurance has to be proportionate to
+**Companions:** [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — the gates, which are the assurance schedule this document argues for · [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) — exposure, which is the measure assurance has to be proportionate to
 
 **Framing note (2026-12-02):** This document originally asked whether XRPL governance resembles the governance of a bank, an exchange or a central securities depository, and answered that it does not. That comparison is retained below and unchanged in substance, but the question it was serving was the wrong one. Whether a system is secure *enough* is a judgement the development process reaches by weighing threats, obligations and cost; it is not a verdict an outside party can deliver, and asking for one turns the argument into a dispute about whether the ledger is safe rather than about what its process produces. This version leads with the question the comparison was always fitted to answer. Sections 1–7 are unchanged apart from the retitling of 3.1 and one consistency fix in 7.1; the opening, the title and the conclusion are new.
 
@@ -234,7 +234,7 @@ The Release Governance Framework is designed to address both risks. Its gates ar
 
 In the traditional model, at least eight independent control functions stand between development and production (code review, security, QA, change management, risk, compliance, release management, operations). On the XRPL, **all of these functions collapse into one**: the validator operator's amendment vote.
 
-The mapping in [§3.1](#31-control-function-mapping) sets out all twenty-six control functions against their XRPL equivalents. Two entries carry the argument, and both are taken up below: **operations acceptance**, which has no separate stage because it is the validator vote, and **post-implementation review**, which has no equivalent at all.
+The mapping in [§3.1](#31-assurance-artefact-mapping) sets out all twenty-six control functions against their XRPL equivalents. Two entries carry the argument, and both are taken up below: **operations acceptance**, which has no separate stage because it is the validator vote, and **post-implementation review**, which has no equivalent at all.
 
 ### 2.4 What the Validator Vote Actually Is
 

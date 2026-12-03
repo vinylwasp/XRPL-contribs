@@ -1,9 +1,11 @@
-# How Secure Should the XRP Ledger Be?
+# How Much Is at Stake on the XRP Ledger?
 
 **Date:** 2026-03-05 (updated 2026-03-25; re-based 2026-12-02)
 **Author:** Chris Lethaby (Vinylwasp), with Claude Opus
 **Audience:** XRPL validators, XRP community, ecosystem builders
 **Status:** Discussion
+
+**Framing note (2026-12-03):** This document was titled *How Secure Should the XRP Ledger Be?* The question moved because the answer does not belong here: whether the ledger is secure is a judgement its development process makes, threat by threat, and one that cannot be settled from outside. What can be measured from outside is what the ledger carries, who depends on it, what they answer to, and what institutions protecting comparable value are themselves required to do. That is this document. It is the denominator any claim of "proportionate assurance" has to use, and the question itself is in the companion.
 
 **Update (2026-12-02):** Every figure re-read on 2026-12-02 unless marked otherwise. The argument now runs from dependency rather than market capitalisation, because the headline value has fallen by roughly a quarter while the number of regulated institutions depending on the ledger has risen to 1,700+ across 85+ licences. Amendment-level findings are excluded by design: this document makes the comparative case, and the evidence lives in the companion studies.
 
@@ -13,9 +15,9 @@
 
 The XRP Ledger is no longer an experiment. It is a production financial platform carrying tens of billions of dollars in on-ledger assets, in use across 85+ regulatory licences, and positioning itself as the infrastructure layer for the next generation of global finance.
 
-The question is not whether the XRPL *is* secure. The question is whether it is secure *enough* for what it has become, and what it is becoming.
+This document does not argue that the ledger is, or is not, secure. It measures what is at stake: what the XRPL carries, who depends on it, what those institutions answer to, what comparable organisations are required to do about it, and where the ledger's process parts company with them. Everything after this section is that measure.
 
-This document examines what the XRPL protects, what it aspires to become, what organisations protecting comparable value do for security, and where the gaps are.
+The measure matters because assurance is proportionate by design. Every instrument in the gap table below demands more of a systemically important settlement system than of a small payments processor, and none of them will accept "proportionate" as a claim without something to be proportionate to. This is that something.
 
 ---
 
@@ -202,9 +204,9 @@ A companion document, [XRPL STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md), p
 
 ## The Answer
 
-How secure should the XRPL be?
+What does that stake warrant?
 
-**As secure as the value it protects demands.**
+**Assurance proportionate to it — which the ledger's current process does not provide, and which the companion document specifies.**
 
 If the XRPL protects ~$66 billion in on-ledger assets today — $6.35 billion of it tokenised real-world assets — and settles ~$2.3 billion a month in transfers, it should have security governance proportionate to that. If it aspires to handle $150 trillion in cross-border payments (as Ripple's SWIFT replacement ambition implies) it should have security governance proportionate to that ambition.
 
@@ -247,7 +249,7 @@ The infrastructure exists. The community exists. The question is whether the dis
 
 - [XRPL STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md): Systematic threat decomposition of the XRPL protocol, mapped to MITRE ATT&CK, AADAPT and ATLAS
 - [XRPL Release Governance](XRPL-Release-Governance.md): v3.2 — eight gates, each anchored to a published practice clause and to the clause of the standards process it satisfies or fills
-- [XRPL vs TradFi Governance Comparison](XRPL-vs-TradFi-Governance-Comparison.md): A structured comparison of amendment governance against Visa, SWIFT, the DTCC and NYSE/ICE
+- [How Much Assurance Should an Amendment Require?](XRPL-How-much-assurance-should-an-amendment-require.md): What must an amendment prove before it activates, measured against Visa, SWIFT, the DTCC and NYSE/ICE
 
 ## Sources
 

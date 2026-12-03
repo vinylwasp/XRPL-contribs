@@ -6,7 +6,7 @@
 **Methodology:** STRIDE (Microsoft), mapped to MITRE ATT&CK, MITRE AADAPT, and MITRE ATLAS
 **Audience:** XRPL validators, XRP community, ecosystem builders, security researchers
 **Status:** Discussion, open for community contribution
-**Companion:** [How Secure Should the XRPL Be?](XRPL-How-secure-should-it-be.md)
+**Companion:** [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md)
 
 **Community note:** This threat model is a starting point, not a finished product. It was produced by one security architect examining publicly available information. The XRPL community includes developers, validators, wallet builders, and researchers who collectively understand the protocol better than any single person. If you see a threat that is missing, overstated, or mitigated by something I have not considered, please open an issue or submit a PR. The rippled repository has a [responsible disclosure process](https://github.com/XRPLF/rippled/blob/develop/SECURITY.md) and [Ripple-sponsored bug bounty](https://github.com/XRPLF/rippled/blob/develop/SECURITY.md#bug-bounty-program) for vulnerabilities. This document is about design-level threats, not specific exploits.
 
