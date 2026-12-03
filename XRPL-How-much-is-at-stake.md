@@ -145,7 +145,7 @@ The XRPL is not without security properties. Its architecture provides meaningfu
 - **Cryptographic integrity.** SHAMap Merkle trees provide cryptographic proofs of ledger state. Hash prefixes domain-separate different object types.
 - **Invariant checks.** Eleven invariants run after every transaction to catch state violations before they are committed.
 - **Reserve-based anti-spam.** Account and object reserves prevent trivial state bloat.
-- **Amendment gating.** Protocol changes require 80% validator support sustained over two weeks.
+- **Amendment gating.** Protocol changes require support from more than 80% of trusted validators, sustained over two weeks. Only votes from validators a server trusts are counted.
 
 These are real security properties. They are the reason the XRPL has operated for over a decade without a successful consensus-level attack on mainnet.
 
