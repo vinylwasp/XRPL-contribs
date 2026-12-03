@@ -153,9 +153,13 @@ Two practical conditions. Because a build's default vote can be yes, withholding
 
 **What it does not fix:** the gate concentrates the decision in the publisher, and nothing physically stops a release going out without its manifest. What changes is that the omission becomes public, dated and attributable. That is the ceiling of a gate in a system with no formal authority, and it should be stated rather than implied away. The veto is also symmetric: the same seven votes can block a legitimate fix, and nothing here distinguishes the two cases. A withholding commitment is only as good as the coalition's judgement.
 
-**A yes vote is an assurance claim.** The protocol has no separate quorum rule because the threshold supplies one: with 35 trusted validators, 29 must actively vote yes, so non-participation counts against. That is a near-unanimity requirement on the whole electorate rather than a majority of those voting. A yes cast without evidence is therefore not a neutral preference. It is a statement that the standard was met, made on behalf of everyone holding the asset, and it sets the standard against which the next release will be judged. Each one granted without a manifest lowers the operative bar, whatever the framework says, because the publisher learns what passes.
+**The vote is a change advisory decision, not a vote of confidence.** A CAB does not redo the work. It checks the pack against entry criteria published in advance, and records acceptance of the residual risk. That is what a validator's yes should be: an assertion that the manifest met the laid-down minimum, and that this operator is willing to carry what remains. Two tests — one objective against a published list, one the operator's own. Where no pack exists, confidence in the team is the only thing a yes can mean, which is what most votes mean today.
 
-**So the duty sits with the operator.** Insisting on robust evidence is not a request to the publisher and not a favour to the community: it is the only control in the chain the operator actually holds. The framework's job is to make that insistence cheap and specific — a manifest, with defined contents, published with the release — so that withholding turns on whether a document exists rather than on a judgement about a team.
+**Which requires the minimum to be written down, and the decision to be minuted.** "Met" is checkable only against a published, versioned list; Gates 0–4 supply the inputs and the manifest enumerates them. And a CAB decision is attributable — an operator's yes should name the manifest it accepted, by version and digest, and be published. The protocol records a bit in a validation message. Nothing records the basis, so nothing distinguishes a conformance decision from a shrug.
+
+**The quorum is already there, disguised as a threshold.** With 35 trusted validators, 29 must actively vote yes, so non-participation counts against: near-unanimity of the electorate, not a majority of those voting. That makes each yes decisive, and each yes granted without a manifest lowers the operative bar, because the publisher learns what passes.
+
+**So the duty sits with the operator.** Insisting on robust evidence is not a request to the publisher and not a favour to the community: it is the only control in the chain the operator actually holds. The framework's job is to make that insistence cheap and specific — a manifest with defined contents, published with the release — so that withholding turns on whether a document exists rather than on a judgement about a team.
 
 ## Proposal: Eight Gates for Amendments
 
@@ -326,6 +330,7 @@ These are floors, not sufficiency tests. When engagement thresholds are not met,
 
 **What changes:** Every release carries a manifest, published at the same moment the build becomes installable. Per amendment, it contains:
 
+- **Conformance statement:** each laid-down minimum, the artefact satisfying it, and pass or fail — so that an operator's yes can be checked against a list rather than inferred from prose
 - **Security attestation summary:** What the amendment does, what security analysis was performed, what threats were identified and mitigated, what residual risks exist, and who signed each gate
 - **Threat model and invariant schedule:** The full community-contributed artefacts from Gate 1
 - **Verification statement:** What was proved, by what method, what was modelled and bridged, and what remains unproved
