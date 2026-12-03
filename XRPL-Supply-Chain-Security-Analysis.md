@@ -1,7 +1,7 @@
 # XRPL Supply Chain Security Analysis
 
 **Date:** 2026-03-25
-**Author:** Chris Lethaby (Vinylwasp), with Claude Opus
+**Author:** Chris Lethaby (Vinylwasp), with Hermes + Deepseek4.1 Flash 1017
 **Audience:** XRPL validators, developers, wallet builders, ecosystem integrators
 **Status:** Discussion, open for community contribution
 **Updated:** 2026-12-02 — new section on the duty the adopter already has (DORA Art. 16(8)); amendment activation added to the supply chain map as a fourth chain; release-asset check re-read on the same date.

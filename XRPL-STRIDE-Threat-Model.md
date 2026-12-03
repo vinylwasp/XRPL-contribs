@@ -1,7 +1,7 @@
 # XRPL Protocol: STRIDE Threat Model
 
 **Date:** 2026-03-05 (updated 2026-03-25)
-**Author:** Chris Lethaby (Vinylwasp), with Claude Opus
+**Author:** Chris Lethaby (Vinylwasp), with Hermes + Deepseek4.1 Flash 1017
 **Scope:** XRP Ledger protocol and `rippled` reference implementation
 **Methodology:** STRIDE (Microsoft), mapped to MITRE ATT&CK, MITRE AADAPT, and MITRE ATLAS
 **Audience:** XRPL validators, XRP community, ecosystem builders, security researchers

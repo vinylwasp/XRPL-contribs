@@ -1,7 +1,7 @@
 # How Much Assurance Should an Amendment Require Before It Activates?
 
 **Date:** 2026-03-05 (updated 2026-12-02)
-**Author:** Chris Lethaby (Vinylwasp), with Claude Opus
+**Author:** Chris Lethaby (Vinylwasp), with Hermes + Deepseek4.1 Flash 1017
 **Audience:** UNL operators and voting validators — the addressee of everything below. Also amendment authors, XRPLF, and institutional adopters, who read the same evidence for their own reasons
 **Status:** Discussion
 **Companions:** [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — the gates, which are the assurance schedule this document argues for · [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) — exposure, which is the measure assurance has to be proportionate to

@@ -2,7 +2,7 @@
 
 **Version:** 3.2
 **Date:** 2026-12-02
-**Author:** Chris Lethaby (Vinylwasp), with Claude Opus and Hermes Agent
+**Author:** Chris Lethaby (Vinylwasp), with Hermes + Deepseek4.1 Flash 1017
 **Status:** Community proposal
 **Scope:** Amendment lifecycle from specification to validator activation, and the twelve months after
 

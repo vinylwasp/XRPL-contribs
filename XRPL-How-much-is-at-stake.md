@@ -1,7 +1,7 @@
 # How Much Is at Stake on the XRP Ledger?
 
 **Date:** 2026-03-05 (updated 2026-03-25; re-based 2026-12-02)
-**Author:** Chris Lethaby (Vinylwasp), with Claude Opus
+**Author:** Chris Lethaby (Vinylwasp), with Hermes + Deepseek4.1 Flash 1017
 **Audience:** XRPL validators, XRP community, ecosystem builders
 **Status:** Discussion
 
