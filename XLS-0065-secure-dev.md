@@ -4,11 +4,15 @@
 **Author:** Chris Lethaby
 **Subject:** Public review of the Single Asset Vault amendment's development and validation process, following the withdrawal of lending votes on 1 December 2026
 
+**Updated:** 2026-12-03 — derivation direction (V10–V12), the Gate 0 artefact pack, and the executable-model recommendation.
+
 ## Executive summary
 
 This document reviews the publicly visible development, review, testing and activation path for the Single Asset Vault amendment, XLS-0065, in the period running to the withdrawal of validator support on 1 December 2026. It is the second in a series; the first examined the Batch amendment (XLS-0056) after its February 2026 disclosure.
 
 The two cases are not alike, and the difference is the finding. Batch had almost no visible security process. The vault had a great deal: a purpose-built third-party audit, a large bounty programme, an internal red team, independent community testing, on-ledger invariant checks, and a formal-verification programme that eventually found defects serious enough to stop the launch. What it lacked was **sequencing, enforcement and disclosure**. Every control ran against code that had already merged, and three of them produced findings that were fixed in later amendments rather than before the parent shipped.
+
+The three are real, and derivation is a fourth axis. The specification did not merely arrive late; it was produced from the implementation. The synchronisation of 25 November 2026 states that `VaultCreate` and `VaultClawback` were "rewritten from code", and the invariant schedule merged on 14 September 2026 states that its invariants "are derived from `VaultInvariant.cpp`". An artefact derived from the thing it is meant to constrain cannot falsify it. The correction that is affordable is not proof-first development — the arithmetic and the ledger's constraints make that disproportionate — but definition-first: an authorisation matrix and a flag-semantics table, a property register carrying an explicit rounding-error term, and an executable reference model diffed against the implementation from the first pull request, gating the transition to `Supported::Yes` rather than the vote.
 
 The parent amendment has never activated. Its four activated children (`fixCleanup3_1_3`, `3_2_0`, `3_3_0`, `3_4_0`) have, and two more fixes are outstanding: `fixCleanup3_5_0` as a draft specification and `fixCleanup3_6_0` as an open pull request. On 1 December 2026 the parent, `LendingProtocol` and `LendingProtocolV1_1` all lost their validator majorities at ledger close 108,697,601, voiding activation dates of 9 and 11 December.
 
@@ -186,6 +190,43 @@ Source: [XRPL-Standards PR #693: XLS-65 sync with rippled develop](https://githu
 
 A specification derived from an implementation cannot constrain it. Whatever XLS-65 says today, it says what the code does.
 
+The pull request says so itself. It "**Brings XLS-65 in line with rippled `develop`**", records that "several parent sections no longer matched the code", and lists "VaultCreate and VaultClawback **rewritten from code**" among its changes.
+
+It was not the first instance, and the earlier one is the more telling. [§3.1.10](https://xls.xrpl.org/xls/XLS-0065-single-asset-vault.html) — the sixteen invariants listed by [PR #555](https://github.com/XRPLF/XRPL-Standards/pull/555) and merged on 14 September 2026 — states in its own summary that the invariants "are derived from `VaultInvariant.cpp` (`visitEntry` + universal checks in `finalize`)". That is more than seven months after 3.1.0 made `SingleAssetVault` a supported amendment. The artefact that Recommendation 1 asks for therefore exists in derivative form already: a human-readable schedule of what the code checks, rather than of what the protocol promises.
+
+The difference is not cosmetic. Invariant 5 as published reads `LossUnrealized <= (AssetsTotal - AssetsAvailable)`, "with one-unit IOU slack at the scale of posterior `AssetsTotal` under `fixCleanup3_4_0`". The slack clause is a bound the arithmetic forced, and it is recorded because the implementation needed it. A schedule derived from intent would have stated the inequality without a term it could not yet justify; the term is in the published text because the implementation needed it.
+
+Source: [XLS-65 §3.1.10 invariants](https://xls.xrpl.org/xls/XLS-0065-single-asset-vault.html), [XRPL-Standards PR #555, merged 14 September 2026](https://github.com/XRPLF/XRPL-Standards/pull/555)
+
+The general form of the rule is Recommendation 9.
+
+## Why the specification is written second, and what can be written first
+
+If the properties are worth stating, the obvious objection is that they were worth stating before the code. The full version is unavailable here for reasons that are structural rather than cultural; the subset that is available is sufficient to have caught the defects behind V1 and V3.
+
+**A theorem needs a transition function, and the transition function is the design.** A property such as "no valid transaction moves value between holders without authorisation" quantifies over every state transition. Stating it formally requires first defining the transition: ledger entry layout, directory insertion, owner-reserve accounting, pseudo-account derivation, freeze precedence, and the rounding mode of each arithmetic step. That definition is the amendment. Writing it in a verification language first does not remove the work, it duplicates it, because the definition must then be refined to C++ and the refinement shown faithful — or, as Common Prefix chose, bridged through FFI and differentially tested instead. Direct verification of the C++ was ruled out on stated grounds: undefined behaviour, pointer aliasing, manual memory management, templates and exceptions.
+
+**The correct statement of the property is discovered.** The one-unit IOU slack attached to invariant 5 is not a decision anyone could have taken at Gate 0; it is a bound the arithmetic forced, and it is present in the published text because the implementation needed it. The comparison scale in `fixCleanup3_2_0`, the one-unit slack in `fixCleanup3_4_0` and `LossUnrealized >= 0` are the same phenomenon. A property register written before the arithmetic would have contained the unqualified inequality, and the unqualified inequality is false.
+
+**A property without a discharge obligation decays into a no-op.** [Issue #7690](https://github.com/XRPLF/rippled/issues/7690) records that the vault's value-conservation invariant returns true for `ttLOAN_SET`, `ttLOAN_MANAGE` and `ttLOAN_PAY` — the branches are `// TBD` — and that the only conservation and pseudo-account-balance checks on that path are `#if !NDEBUG` asserts which compile out of release builds. The file exists, is wired into the transaction pipeline, and enforces nothing on the flow that moves the most value. The presence of a control is what makes its absence invisible.
+
+**Proofs need a frozen definition, and a change under design is not frozen.** Every lemma is stated against a specific definition; change the conversion formula and the lemma is invalidated. Proving a moving target consumes the scarcest resource in the project, which makes model, then implement, then prove a rational order rather than a careless one — and is why that order has to be interrupted by a gate rather than by a verification round that happens to be scheduled last.
+
+**The economics are not close.** Common Prefix spent eight weeks on an exploratory phase whose first concrete deliverable was a proved rounding bound for `Number` multiplication in to-nearest mode: one operation, one rounding mode, and the foundation every higher-level theorem depends on. Verification then proceeds transactor by transactor. A complete specification-and-refinement chain for a lending protocol is of CompCert or seL4 shape, against an amendment cadence measured in months.
+
+What is available first is the **definition**, not the proof. An executable reference model — Lean compiled to C through its FFI, called from the test harness on identical inputs, outputs compared bit for bit — need not be proved to be useful. Run in continuous integration from the first pull request, it turns a rounding-direction divergence into a failing test on the change that introduces it. That is the tractable half of spec-first, and it costs a definition rather than a theorem.
+
+Four artefacts then compose, and each fails differently:
+
+1. **Attack tree**, rooted at value extraction and at each authorisation boundary. Enumerative; its failure mode is a missing node.
+2. **Property register**, one line per property, each carrying an explicit rounding-error term and a named discharge — test, proof or accepted waiver. Declarative; its failure mode is a vacuous entry.
+3. **Executable reference model in continuous integration.** Empirical; its failure mode is a definition that inherits the implementation's misconception.
+4. **Per-transactor proofs.** Deductive; their failure mode is an axiom doing too much work.
+
+Order matters inside the set as well as between the set and the code. The attack tree decides what the oracle is diffed on and what the proofs must state; without it the register is a wish list, and a wish list is how a one-unit slack and a comparison scale end up being discovered in production rather than on paper.
+
+Two limits should be stated plainly. An attack tree is a completeness technique against a taxonomy, not a soundness technique against a specification: it cannot find a class of defect it did not enumerate, which is the same silent failure as an untested path, and its only advantage is that a missing node is visible to a reviewer. And the arithmetic class that dominates the fix table has no attacker in the tree. A branch rooted at "extract value" reaches it only if the analysis descends into the rounding, at which point the derivation has been done and the tree has become a pointer to the property rather than a substitute for proving it.
+
 ## Findings
 
 | Ref | Finding | Governance gate |
@@ -199,6 +240,9 @@ A specification derived from an implementation cannot constrain it. Whatever XLS
 | V7 | No threat model, no invariant schedule, and no per-amendment evidence pack were published before voting | 1, 5 |
 | V8 | The specification was reconstructed from the code four days before the countdown | 0 |
 | V9 | The specification's `Security Considerations` section arrived on 28 May 2026, six months after XLS-0001 made it mandatory and four months after the amendment shipped as supported | 0 |
+| V10 | The invariant schedule was derived from `VaultInvariant.cpp`, not from the protocol's intended properties, and carries a rounding term only the implementation could supply | 0, 1 |
+| V11 | The vault's value-conservation invariant is a no-op for every loan transaction, and the only conservation checks on that path compile out of release builds | 1, 3 |
+| V12 | No authorisation matrix, flag-semantics table, conservation statement with an error term, or lifecycle table was specified before implementation, so the defect classes behind V1 and V3 had no pre-merge home | 0, 1 |
 
 ## Relationship to the governance framework
 
@@ -211,12 +255,17 @@ Each finding maps to a gate in [XRPL Amendment Security Governance](./XRPL-Relea
 - V8 is Gate 0's normative-status question, unresolved.
 - V9 is a dated observation rather than a judgement: the requirement took effect on 2 December 2025 and the section arrived on 28 May 2026.
 - V3 is arguably a Gate 0 omission too: compliance semantics are part of the specification's job, not a later cleanup.
+- V10 is Gate 0's derivation rule: an artefact may not be derived from the artefact it is meant to constrain. It is also why §3.1.10 cannot be accepted as evidence for Recommendation 1 while the schedule's stated source is the invariants file.
+- V11 is a Gate 3 vacuity gap. A check that exists and enforces nothing is worse than an absent check, because it is counted as a control in every inventory that mentions it.
+- V12 names the Gate 1 artefact gap rather than describing it: the five artefacts in Recommendation 6 are the missing input, and each maps to a fix that shipped late.
 
 ## Recommendations
 
 ### 1. Publish the invariant schedule as a specification artefact
 
 The code already contains the vault invariants. Publish them as prose, one line per property, with the transaction types each applies to. That converts an implementation detail into a reviewable claim, and gives a verification team its input without having to reverse-engineer the intent.
+
+Two conditions make it an artefact rather than a description. First, it must be derived from the protocol's intent and then reconciled against the code, with every disagreement recorded as a finding — the version merged on 14 September 2026 states that it was derived from `VaultInvariant.cpp`, which is the opposite direction. Second, every property must carry a discharge: a test, a proof, or an accepted waiver naming the residual risk. A property with no discharge is one refactor away from enforcing nothing, and the loan path is already there.
 
 ### 2. Treat rounding direction as a security property, not a precision detail
 
@@ -240,9 +289,41 @@ Two approvals with GitHub "Approved" status, no self-merge on amendment paths, a
 
 Freeze, credential, domain and pseudo-account rules are part of what an institutional user is buying. They belong in the threat model and the specification at Gate 0, not in `fixCleanup3_3_0` and `fixCleanup3_4_0`.
 
+Those semantics are enumerable, and each artefact below maps onto a defect that shipped late:
+
+| Gate 0 artefact | Property class | Fix it would have pre-empted |
+|---|---|---|
+| Authorisation matrix: actor × operation × state, each cell an allow, a deny or a named `tec` | who may act, in which state | `3_3_0` freeze checks; `3_4_0` credential, domain and pseudo-account destination |
+| Flag-semantics table for the share MPT | which `lsf` bits are meaningful or forbidden on shares | `3_2_0` `CanTransfer` waiver; `3_6_0` `CanEscrow` |
+| Conservation statement carrying an explicit ε per rounding step | rounding direction, scale, truncation, exact redemption | `3_2_0` deposit rounding and comparison scale; `3_4_0` one-unit slack; `3_6_0` vault-favourable rounding |
+| Range and monotonicity table (`AssetsMaximum`, `LossUnrealized`) | cap enforcement, sign invariants | `3_4_0` cap narrowed and `LossUnrealized >= 0`; `3_5_0` range checks |
+| Lifecycle state machine for the closed-ended vault | terminal states, stranded objects, no close-out path | `3_5_0` missing-holder clawback; `3_6_0` stranded impaired loan |
+
+The first two are a day's work each and need no tooling. The third and fourth require the arithmetic derivation described above, and are the point at which the work becomes expensive — which is an argument for starting them earlier, not for skipping them.
+
+Acceptance criteria, all mechanical: every row of the first two matrices cites a discharging test or proof; every property in the register carries an ε term or an explicit exactness claim; and the pack is published before the amendment moves from `Supported::No` to `Supported::Yes`, not before the vote.
+
 ### 7. Publish an evidence pack before the supported transition
 
 Per-amendment, with the verification scope statement, the waiver register, residual risk and named signatories. The process account is a useful narrative and a poor substitute, because it arrives after the decision it should inform.
+
+### 8. Run the reference model as a continuous-integration oracle
+
+Author the executable definition before or alongside the implementation, and diff it against the implementation from the first pull request. No proof is required for it to earn its place: the value is divergence at the point of introduction, not a theorem at the end. Common Prefix has already built the mechanism — Lean compiled to C through FFI, called from the harness on identical inputs, outputs compared bit for bit — and lists a runtime oracle and ledger-trace replay as future work. Both are more valuable before activation than after it.
+
+Grounding `Supported::Yes` on the oracle agreeing is the cheapest control available, because it converts an expensive retrospective verification round into a continuous test.
+
+Source: [Common Prefix: Formal Verification of XRPL](https://www.commonprefix.com/blog/formal-verification-of-xrpl-foundations-and-first-proofs)
+
+### 9. Enforce the direction of derivation
+
+No artefact may be derived from the artefact it is supposed to constrain. The test is mechanical, and each case below is a real one from this review:
+
+- A specification section whose only commit is a synchronisation with `develop` is derivative (PR #693).
+- A verification model whose only fidelity evidence is agreement with the implementation is derivative, differing from it in form rather than in derivation.
+- An invariant schedule whose stated source is the invariants file is derivative (§3.1.10, PR #555).
+
+Where an artefact must be produced late, it should be produced independently and then reconciled, because reconciliation generates findings and transcription cannot. The modelling that ran between February and April 2026 found "discrepancies between the XLS specification and the implementation" for exactly this reason: it was derived from the protocol mathematics and then compared against both artefacts. Independence of derivation, not order in time, is what produces findings. Order is a proxy for it, and a weak one.
 
 ## Conclusion
 
@@ -267,6 +348,8 @@ That standard would not have made the vault correct on the first attempt. It wou
 - [PR #7409: Disable transaction invariants](https://github.com/XRPLF/rippled/pull/7409)
 - [PR #8708: Round vault share conversions](https://github.com/XRPLF/rippled/pull/8708)
 - [XRPL-Standards PR #693: XLS-65 sync with rippled develop](https://github.com/XRPLF/XRPL-Standards/pull/693)
+- [XRPL-Standards PR #555: XLS-65 global ledger entry invariants (§3.1.10)](https://github.com/XRPLF/XRPL-Standards/pull/555)
+- [rippled #7690: vault value-conservation invariant is a no-op for the lending flow](https://github.com/XRPLF/rippled/issues/7690)
 - [xrpld 3.1.0](https://xrpl.org/blog/2026/rippled-3.1.0) · [3.2.0](https://xrpl.org/blog/2026/xrpld-3.2.0) · [3.3.0](https://xrpl.org/blog/2026/xrpld-3.3.0) · [3.4.0](https://xrpl.org/blog/2026/xrpld-3.4.0)
 - [Common Prefix: Formal Verification of XRPL](https://www.commonprefix.com/blog/formal-verification-of-xrpl-foundations-and-first-proofs)
 - [RippleX: The Road Toward Mainnet](https://dev.to/ripplexdev/the-road-toward-mainnet-a-security-first-approach-to-xrpl-lending-protocol-3bn6)
