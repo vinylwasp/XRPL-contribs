@@ -6,7 +6,7 @@
 **Status:** Discussion
 **Companions:** [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — the gates, which are the assurance schedule this document argues for · [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) — exposure, which is the measure assurance has to be proportionate to
 
-**Framing note (2026-12-02):** This document originally asked whether XRPL governance resembles the governance of a bank, an exchange or a central securities depository, and answered that it does not. That comparison is retained below and unchanged in substance, but the question it was serving was the wrong one. Whether a system is secure *enough* is a judgement the development process reaches by weighing threats, obligations and cost; it is not a verdict an outside party can deliver, and asking for one turns the argument into a dispute about whether the ledger is safe rather than about what its process produces. This version leads with the question the comparison was always fitted to answer. Sections 1–7 are unchanged apart from the retitling of 3.1 and one consistency fix in 7.1; the opening, the title and the conclusion are new.
+**Framing note (2026-12-02):** This document originally asked whether XRPL governance resembles the governance of a bank, an exchange or a central securities depository, and answered that it does not. That comparison is retained below and unchanged in substance, but the question it was serving was the wrong one. Whether a system is secure *enough* is a judgement the development process reaches by weighing threats, obligations and cost; it is not a verdict an outside party can deliver, and asking for one turns the argument into a dispute about whether the ledger is safe rather than about what its process produces. This version leads with the question the comparison was always fitted to answer. This version also shortens the document: the traditional model is described once, in prose; the enumeration of control functions appears once, in 3.1, instead of three times; and the sections that restated each other are merged.
 
 ---
 
@@ -50,252 +50,80 @@ The second is **reversibility**, which is what separates this ledger from every 
 
 ## How to Read What Follows
 
-Sections 1 to 3 compare **decision rights** — who can block, who can challenge, who is accountable, and how those collapse into a single validator vote here. That is necessary context, because it explains why nobody can compel the process to produce anything; section 3.1 is the bridge, to be read as a list of artefacts other systems must produce and this one does not. Sections 4 to 6 explain why the gap cannot be closed by replication and what can be borrowed instead. Section 7 is the argument: the validator as informed decision-maker, and the evidence that makes the decision informed.
+Section 1 describes how a bank releases software and section 2 how this ledger does. Section 3 sets the two side by side, artefact by artefact; it is the evidence, and everything after it is about what to do with the gap. Section 4 says why the bank's structure cannot simply be copied, section 5 what has changed underneath to make the gap matter, and section 6 what can be borrowed without a central authority. Section 7 is written to the operator: what to ask for, and what to do when it is missing.
 
 ---
 
-## 1. The Traditional Financial Services Governance Model
+## 1. How a bank releases software
 
-### 1.1 The Three Lines of Defence
+A regulated institution cannot ship a change because an engineer thinks it is ready. Four groups of people have to be satisfied before it goes out, and the first three can stop it outright.
 
-The dominant governance model in financial services is the Three Lines of Defence (3LoD), codified by the Institute of Internal Auditors (IIA) and adopted by virtually every financial regulator globally. The IIA updated this to the "Three Lines Model" in 2020, but the structural logic remains the same. Every regulated financial institution, from retail banks to commodities exchanges to payment networks, organises its risk governance around three independent layers of accountability.
-
-The model's core principle is **separation of accountability**: the people who do the work, the people who oversee the work, and the people who independently verify the oversight are different people with different reporting lines, different incentives, and independent authority.
-
-#### First Line: Operational Risk Ownership
-
-The first line owns and manages risk. These are the teams that build, run, and operate systems. In the context of a financial platform's software lifecycle:
-
-| Function | Responsibility | Authority |
+| Group | Who is in it | What it can do to a release |
 |---|---|---|
-| **Development / Engineering** | Write code, implement features, fix bugs | Propose changes; cannot approve their own work into production |
-| **IT Operations** | Run production infrastructure, deploy releases, monitor systems | Execute approved changes; authority to halt deployments |
-| **Security Operations (SecOps)** | Monitor for threats, respond to incidents, manage vulnerabilities | Authority to block releases with unresolved critical/high findings |
-| **Infrastructure & Networks** | Manage compute, storage, networking, capacity | Authority to reject deployments that exceed capacity or violate architecture standards |
-| **Change Management** | Coordinate release scheduling, impact assessment, rollback planning | Authority to approve or reject change requests based on evidence of readiness |
+| First line | Engineering, IT operations, security operations, change management | Block it. An unresolved critical finding, a failed readiness review, or an operations team that will not support what it cannot monitor |
+| Second line | Risk, compliance, information security governance, enterprise risk | Escalate or refuse. Accept the residual risk, or send it upward |
+| Third line | Internal audit, external audit, the board's audit committee | Test the process, qualify the opinion, and hold a named executive to it |
+| Outside | Regulators, payment scheme operators, standards bodies, statute | Impose requirements, fine, restrict activity, revoke a licence |
 
-In a well-run financial institution, a software change cannot reach production without traversing multiple first-line gates:
+Any one of them can stop a release, and none of them answers to the others. The parties are independent, they report to different people, and each can catch what the rest missed. A developer cannot overrule the security team. The security team cannot overrule the change advisory board. The release manager cannot deploy something that operations has refused to run at three in the morning.
 
-1. **Peer code review**: another developer reviews the code
-2. **Security review**: the security team reviews for vulnerabilities
-3. **Change Advisory Board (CAB)**: a cross-functional body assesses readiness, risk, impact, and rollback capability
-4. **Release management**: the release manager verifies test evidence, environment readiness, and deployment procedures
-5. **Operations acceptance**: the operations team confirms they can support, monitor, and roll back the change
+Two consequences follow. The default is **do not deploy** until every gate has passed, so the burden of proof sits with whoever wants the change. And the decision is made on evidence: a threat model, static analysis output, a penetration test report, a test summary, a rollback plan, a risk assessment with a number attached. Nobody in that chain is asked to take the change on trust, because nobody in that chain is close enough to the code to be able to.
 
-Each of these is a potential **block point**. Any function can halt the release with documented rationale. The developer cannot override the security team. The security team cannot override the change advisory board. The release manager cannot deploy without operations acceptance.
+That is the standard an amendment is competing with.
 
-#### Second Line: Risk Oversight and Governance
+## 2. How the XRPL releases one
 
-The second line provides oversight, challenge, and governance. These functions do not build or operate systems. They set standards, monitor compliance, and challenge the first line's risk decisions:
+### 2.1 Two phases, one of them decentralised
 
-| Function | Responsibility | Authority |
+Development is open. Anyone can write an XLS specification, open a pull request against `XRPLF/rippled`, or review someone else's work. In practice the repository is maintained by a small team, mostly Ripple employees, and they hold merge authority.
+
+Activation is a different system. An amendment ships in a release switched off and does nothing until UNL operators vote for it. At 80% of trusted validators, held for two weeks, it activates. From that moment it is part of the protocol, and the only way to remove it is another amendment.
+
+Only the second phase is decentralised. The first is an ordinary open-source repository with a concentrated maintainer group. Which is why the interesting question is not who writes the code, but what the people who switch it on are given.
+
+### 2.2 Open by design, concentrated in practice
+
+The gap between the design and the practice is worth seeing in one place.
+
+| Aspect | As designed | As it runs |
 |---|---|---|
-| **IT Risk Management** | Define IT risk appetite, maintain risk registers, assess technology risks | Authority to escalate unaccepted risks to senior management |
-| **Operational Risk Management** | Assess operational risks across the business, including technology failure, process failure, and third-party risk | Authority to mandate controls and risk mitigations |
-| **Compliance** | Ensure adherence to regulatory requirements, internal policies, and industry standards | Authority to block activities that breach regulatory obligations |
-| **Information Security Governance** | Set security policies, standards, and control frameworks; assess control effectiveness | Authority to mandate security controls and reject non-compliant systems |
-| **Enterprise Risk Management (ERM)** | Aggregate risks across the organisation, report to the board, maintain the risk appetite framework | Sets the risk framework within which the first line operates |
-| **Business Management** | Own the business outcomes; accountable for risk decisions within their domain | Accept or reject residual risk for their business area |
+| Code contribution | Open to anyone | Mostly a small group of Ripple-affiliated developers; XLS-0056 involved one external developer and two Ripple engineers |
+| Merge authority | Repository maintainers, who could be diverse | Concentrated among Ripple employees |
+| Code review | Open to all contributors | In practice a closed loop: every Batch pull request was reviewed by the same three developers |
+| Specification authorship | Open through the XLS process | Many XLS specifications are written by Ripple employees |
+| Release coordination | Could be community-run | Ripple coordinates the binaries |
+| Security review | Open to all | No security review function exists, at Ripple or in the community |
+| Threat modelling | Open to all | Did not happen for any amendment until community members began producing them after XLS-0056 |
 
-The second line's defining characteristic is **independence from execution**. The risk management function does not write code, does not deploy systems, and does not operate infrastructure. It assesses whether the first line's risk management is adequate and challenges it when it is not.
+Concentration is not bad faith. Ripple has put by far the most engineering into the protocol, so it holds the pen. But it means the protocol inherits one team's habits. The self-merge, the closed review loop and the missing threat model in XLS-0056 were not protocol-level decisions. They were what that team did that quarter, and the protocol took them.
 
-In the context of a software release, the second line provides:
+### 2.3 The vote is the only gate
 
-- **Risk assessment**: Is the residual risk of this change within the organisation's risk appetite?
-- **Policy compliance**: Does the change process comply with internal policies and regulatory requirements?
-- **Control adequacy**: Are the first-line controls (code review, security testing, change management) operating effectively?
-- **Escalation**: If the first line accepts a risk the second line considers unacceptable, it escalates to senior management or the board.
+In a bank, operations acceptance comes last. By the time a change reaches it the code has been read by a peer, tested by a security team, run against an adversarial matrix, assessed by a change board, risk-rated, compliance-checked and approved for release. Operations is confirming that it can run something already validated.
 
-#### Third Line: Independent Assurance
+On the XRPL the validator vote is all of that at once. The operator is being asked to be code reviewer, security reviewer, risk manager, compliance officer, change manager and auditor, for every amendment, usually as one job among several.
 
-The third line provides independent, objective assurance that the first and second lines are functioning as intended:
+Nobody can do that competently. Section 3 sets out what each of those functions produces in an institution that has them, and what exists here instead.
 
-| Function | Responsibility | Authority |
-|---|---|---|
-| **Internal Audit** | Independently assess the effectiveness of governance, risk management, and controls across all three lines | Reports directly to the Board Audit Committee; authority to examine any process, system, or decision |
-| **External Audit** | Provide independent assurance on financial statements and, increasingly, on operational controls (SOC 1/2, ISAE 3402) | Reports to shareholders/regulators; authority to qualify opinions |
-| **Board / Audit Committee** | Oversee the risk governance framework, challenge management, set risk appetite | Ultimate accountability for governance effectiveness |
+### 2.4 What validators actually receive
 
-#### External Oversight
+A bank's control functions each get evidence shaped for their job. Security gets SAST output and penetration test reports. The change board gets impact assessments and rollback plans. Risk gets likelihood and impact.
 
-Beyond the three lines, regulated financial institutions operate under:
+A validator gets the specification, the source code, and nothing else. No threat model. No adversarial test results. No attestation. No risk assessment. No rollback plan. No operational guidance.
 
-| Function | Responsibility | Authority |
-|---|---|---|
-| **Financial regulators** (FCA, PRA, SEC, OCC, MAS, etc.) | Set prudential and conduct rules; supervise compliance; enforce sanctions | Authority to impose requirements, restrict activities, levy fines, revoke licenses |
-| **Payment scheme regulators** (e.g., Bank of England for CHAPS, ECB for TARGET2) | Set operational and security standards for payment systems | Authority to mandate specific controls, audit processes, require incident reporting |
-| **Industry standards bodies** | Define control frameworks (PCI DSS, SWIFT CSP, ISO 27001) | Compliance often mandated by regulators or business partners |
-| **Legal frameworks** | Data protection (GDPR), operational resilience (DORA), cybersecurity (NIS2, NYDFS) | Statutory obligations with penalties for non-compliance |
+XLS-0056 reached the voting stage one vote short of activation with no security evidence in any of the six domains the framework covers. The operators voting on it were voting on trust.
 
-### 1.2 How This Applies to Software Releases
+### 2.5 It cannot be undone
 
-When a traditional financial institution deploys a change to its payments engine, trading platform, or depository system, the release traverses a control chain roughly equivalent to:
+A bad release can be rolled back inside a change window. A bad amendment cannot be rolled back at all. The remedy is another amendment, another vote, another irreversible step, shipped by an emergency release that depends on the same operators upgrading quickly.
 
-```
-Developer writes code
-        |
-        v
-Peer code review (1st line - Engineering)
-        |
-        v
-Security review / SAST / penetration test (1st line - Security)
-        |
-        v
-Test evidence compiled (1st line - QA)
-        |
-        v
-Change Advisory Board review (1st line - Change Management)
-        |
-        v
-Risk assessment (2nd line - IT Risk / Operational Risk)
-        |
-        v
-Compliance review if regulatory impact (2nd line - Compliance)
-        |
-        v
-Release management approval (1st line - Release Manager)
-        |
-        v
-Operations acceptance (1st line - IT Ops)
-        |
-        v
-Production deployment
-        |
-        v
-Post-implementation review (1st line + 2nd line)
-        |
-        v
-Internal Audit review (3rd line - periodic)
-        |
-        v
-Regulatory examination (External - periodic)
-```
+That makes the vote closer to a board decision to adopt a technology standard permanently than to a release approval. An institution making a decision of that kind would expect a quantified risk assessment, independent assurance, legal review, a documented risk appetite and notice to its regulator. Operators make it with none of those.
 
-At every stage, an independent function has the authority to challenge, request evidence, or block the change. The developer cannot push to production. The security team can halt the release. The CAB can defer it. Risk management can escalate it. Compliance can block it. Internal audit can retrospectively flag control failures. The regulator can sanction the institution.
+## 3. What each side is required to produce
 
-**The critical structural property is not that any one control is perfect. It is that multiple independent parties, with different incentives and different perspectives, each have the opportunity to catch what the others missed.**
+### 3.1 Assurance artefact mapping
 
----
-
-## 2. The XRPL Governance Model
-
-### 2.1 Architecture
-
-The XRPL operates under a two-phase model:
-
-**Phase A: Open-Source Development (community + maintainers)**
-
-The XRPL is an open-source protocol. Anyone can propose an amendment, write an XLS specification, submit code, or contribute to review. The development process is, by design, permissionless: external contributors, independent researchers, competing implementation teams, and individual developers all have the right to participate.
-
-In practice, the `XRPLF/rippled` repository is maintained by a small team, currently dominated by Ripple employees, who hold merge authority over the codebase. This creates a structural tension: the development model is architecturally open but operationally concentrated. The XLS-0056 Batch amendment illustrates this. While the original implementation was contributed by an external developer (@dangell7 from Transia-RnD), the review loop, merge decisions, and fix PRs were controlled by a small group of Ripple-affiliated maintainers. The amendment that activated the dormant vulnerability (PR #6069) was authored, reviewed, and self-merged entirely within this group.
-
-This concentration is not inherent to the protocol's design; it reflects the current state of contributor participation and repository governance. As the contributor base grows and governance matures, the maintainer role should diversify. The Release Governance Framework is designed to support this: its gates are tool-agnostic and open to any contributor, and its separation-of-duties requirements (no self-merge, independent review) are structurally designed to prevent closed review loops regardless of who holds merge authority.
-
-**Phase B: Decentralised Amendment Activation (Validator-governed)**
-
-New protocol features are gated behind amendments. UNL (Unique Node List) validator operators independently decide whether to vote YES on each amendment. When ≥80% of validators vote YES continuously for two weeks, the amendment activates **irreversibly** on mainnet. This phase is genuinely decentralised; no single entity, including Ripple, controls the activation decision.
-
-### 2.2 The Development Model: Open by Design, Concentrated in Practice
-
-The XRPL's development model is fundamentally different from a traditional FiServ vendor relationship. In a bank, software is either built internally (proprietary) or procured from a vendor under contract (third-party). In both cases, the institution has formal governance authority over the software lifecycle, through employment relationships, contractual SLAs, vendor due diligence, and regulatory oversight of outsourcing arrangements.
-
-The XRPL is none of these. It is an open-source protocol where:
-
-- **Anyone can propose an amendment.** The XLS specification process is open. Any community member can draft a specification, submit it for review, and advocate for its adoption.
-- **Anyone can write code.** The `XRPLF/rippled` repository accepts pull requests from any contributor. The original Batch implementation (PR #5060) was authored by an external contributor (@dangell7 from Transia-RnD), not a Ripple employee.
-- **Anyone can review.** Code review, threat modelling, security analysis, and testing are open to all participants. The community-produced threat model for the NestedMultiSign amendment demonstrates that external security contributions are both possible and valuable.
-- **Anyone can run a validator.** The UNL is curated, but the validator software is open-source and any operator can participate in the network.
-
-This open model is a structural advantage over traditional FiServ development: it eliminates vendor lock-in, enables global participation, and makes the entire codebase auditable by anyone. The security researcher who found the XLS-0056 vulnerability (Pranamya Keshkamat) was not an employee, contractor, or even a known community member. They were an independent researcher who chose to examine the code. This kind of ad-hoc external scrutiny is impossible in a proprietary financial system.
-
-**However, the current reality diverges from the architectural ideal.** While development is open in principle, it is concentrated in practice:
-
-| Aspect | Architectural Design | Current Reality |
-|---|---|---|
-| **Code contribution** | Open to all | Dominated by a small group of Ripple-affiliated developers. The XLS-0056 Batch amendment involved contributions from one external developer and two Ripple engineers. |
-| **Merge authority** | Repository maintainers (could be diverse) | Concentrated among Ripple employees who control the `XRPLF/rippled` repository. |
-| **Code review** | Open to all contributors | In practice, reviews are conducted within a small maintainer group. XLS-0056: all Batch PRs were reviewed within a closed loop of three developers. |
-| **Specification authorship** | Open via XLS process | Many XLS specifications are authored by Ripple employees. |
-| **Release coordination** | Could be community-driven | Ripple coordinates binary releases. |
-| **Security review** | Open to all | No formal security review function exists at all, neither from Ripple nor from the community. |
-| **Threat modelling** | Open to all | Did not occur for any amendment until community members began producing them post-XLS-0056. |
-
-This concentration is not evidence of bad faith; it reflects the historical reality that Ripple has invested the most engineering resources in the protocol. But it creates two risks:
-
-1. **Single-team dependency.** If the security culture, review discipline, or process rigour of one organisation is inadequate, the entire protocol inherits those gaps. XLS-0056 demonstrated this: the self-merge pattern, closed review loop, and absent threat modelling were characteristics of the maintainer team's practices, and they propagated directly to the protocol.
-
-2. **Decentralisation theatre.** If development is architecturally open but operationally closed, the governance benefits of open-source (diverse perspectives, independent challenge, adversarial scrutiny) are not realised. The protocol gets the risks of open-source (anyone can see the code, including attackers) without the full benefits (broad independent review).
-
-The Release Governance Framework is designed to address both risks. Its gates are open to any contributor, its evidence requirements are tool-agnostic, and its separation-of-duties rules (no self-merge, independent review) are structurally designed to break closed review loops regardless of the contributor's organisational affiliation. As the contributor base diversifies and more community members participate in security review, threat modelling, and testnet testing, the concentration risk should diminish. But the framework must work in the current state, where a small maintainer team holds outsized influence, as well as in the target state.
-
-### 2.3 The Validator as Universal Control Function
-
-In the traditional model, at least eight independent control functions stand between development and production (code review, security, QA, change management, risk, compliance, release management, operations). On the XRPL, **all of these functions collapse into one**: the validator operator's amendment vote.
-
-The mapping in [§3.1](#31-assurance-artefact-mapping) sets out all twenty-six control functions against their XRPL equivalents. Two entries carry the argument, and both are taken up below: **operations acceptance**, which has no separate stage because it is the validator vote, and **post-implementation review**, which has no equivalent at all.
-
-### 2.4 What the Validator Vote Actually Is
-
-In the traditional model, the operations acceptance gate is the **last** control in a long chain. By the time a change reaches the operations team, it has already been:
-
-- Code-reviewed by peers
-- Security-reviewed by a dedicated team
-- Tested against an adversarial matrix
-- Assessed by the change advisory board
-- Risk-assessed by the risk management function
-- Compliance-checked
-- Approved by the release manager
-
-The operations team's acceptance is a final confirmation that they are ready to deploy and support something that has already been validated through multiple independent lenses.
-
-On the XRPL, the validator vote is the **only** control. It is the first, last, and sole gate between development and irreversible production activation. The validator operator must simultaneously be:
-
-- The **code reviewer**, assessing whether the code is correct and secure
-- The **security reviewer**, assessing whether the amendment introduces vulnerabilities
-- The **risk manager**, assessing whether the residual risk is acceptable
-- The **compliance officer**, assessing whether the amendment has regulatory implications
-- The **change manager**, assessing whether the amendment is ready for production
-- The **operations manager**, assessing whether they can support and monitor the amendment
-- The **auditor**, assessing whether the development process was adequate
-
-No individual or organisation can perform all of these functions competently for every amendment. It is unreasonable to expect a validator operator, who may be running a validator as one responsibility among many, to independently reproduce the work of eight specialised teams.
-
-### 2.5 The Information Asymmetry
-
-The problem is compounded by an information asymmetry. In a traditional financial institution, each control function receives **structured evidence** appropriate to its role:
-
-- The security team receives SAST results, penetration test reports, and threat models
-- The CAB receives change impact assessments, test summaries, and rollback plans
-- Risk management receives risk assessments with likelihood and impact ratings
-- Compliance receives regulatory impact assessments
-
-On the XRPL, validators receive:
-
-- The XLS specification (functional description: "how does this work?")
-- The source code (if they choose to read it)
-- Nothing else
-
-There is no threat model. No adversarial test results. No security attestation. No risk assessment. No rollback plan. No operational guidance. Validators are asked to make an irreversible decision about activating a consensus-level change on a production financial network with no structured security evidence.
-
-As the Release Governance Framework documents, the XLS-0056 Batch amendment reached the voting stage, one vote from irreversible activation, with zero security evidence across all six control domains. Validators were voting on trust, not evidence.
-
-### 2.6 The Irreversibility Problem
-
-In traditional financial services, production deployments are **reversible**. If a payments engine change causes issues, the operations team executes a rollback plan. The system returns to its previous state. Customers may experience temporary disruption, but the change is undone.
-
-On the XRPL, amendment activation is **irreversible**. Once ≥80% of validators vote YES for two consecutive weeks, the amendment is permanently part of the protocol. There is no rollback. There is no "undo." If a critical vulnerability activates on mainnet, the only response is an emergency release that marks the amendment as unsupported and hopes enough validators upgrade quickly enough. This is a reactive, uncoordinated process that depends on the same validator operators who activated the amendment in the first place.
-
-This irreversibility transforms the validator vote from a deployment decision into a **permanent architectural commitment**. In traditional FiServ terms, it is not analogous to a release approval; it is analogous to a board decision to permanently adopt a new technology standard with no ability to reverse the decision if it proves flawed.
-
-A regulated institution making a comparable permanent commitment would expect a quantified risk assessment, independent security assurance, legal and compliance review, a documented risk appetite statement, and regulatory notification for a material change. Validator operators make the equivalent decision with none of it.
-
----
-
-## 3. The Structural Comparison
-
-### 3.1 Assurance Artefact Mapping
-
-The following maps each traditional FiServ control function to its XRPL equivalent, with an assessment of the gap. Read each row as an artefact the traditional process is required to produce, and ask whether this process produces it. The decision rights behind those artefacts are the subject of sections 2 and 4, and are not what this table is comparing:
+Read each row as an artefact the traditional process is required to produce, and ask whether this one produces it. The decision rights behind those artefacts belong to sections 2 and 4; this table is about what is left on the table afterwards.
 
 | Control Domain | Traditional FiServ | XRPL | Gap |
 |---|---|---|---|
@@ -332,222 +160,107 @@ The following maps each traditional FiServ control function to its XRPL equivale
 | Regulatory reporting | Mandatory incident reporting, material change notification | Absent | Structural |
 | Industry standards compliance | PCI DSS, ISO 27001, SWIFT CSP, SOC 2, etc. | Absent | High |
 
-### 3.2 Summary of Gaps by Severity
+### 3.2 What the counts say
 
-| Severity | Count | Characterisation |
+Thirteen of the twenty-six functions are absent outright. One works: functional testing, through CI. Three exist informally. Seven exist in a degraded or unevidenced form. Two are structural, because no regulator supervises the protocol and nobody has to be told when it changes.
+
+Thirteen absent is not a score to argue about. It is a list of artefacts a validator could have been handed and was not.
+
+## 4. Why the bank's structure cannot simply be copied
+
+There is no employment relationship between the people who write `rippled`, the people who merge it, the XRPL Foundation, and the operators who activate it. Authority in a bank comes from a hierarchy: the security team can stop a release because the CISO's authority descends from the board and the developer's job depends on following the process. None of that exists here. When maintainers self-merged security-critical code in XLS-0056 there was nobody with standing to prevent it, and when a community member wrote "This doesn't seem right" there was nobody obliged to answer before the merge landed.
+
+There is no governing body either. The XRPL Foundation administers and coordinates; it does not govern the protocol. That leaves the second and third lines homeless, because risk, compliance and audit all derive their authority from somebody they report to.
+
+The absence of a centre is also the point. It is what makes the network censorship-resistant, and any framework has to work inside that. The remedy is not a central approver. It is information good enough for a sovereign operator to decide with.
+
+What the model has that a bank does not is worth keeping. Governance has no single point of failure, so a captured or compromised function cannot force a change through. Every specification and every line of code is public, where a bank's audit findings are not. Participation is open, which is how an independent researcher with no connection to the project found the XLS-0056 vulnerability. None of that requires giving up evidence.
+
+## 5. What changed underneath
+
+### 5.1 The asset mix
+
+The ledger is no longer a payments network with a token on it. It carries a settlement asset, a regulated stablecoin, tokenised Treasuries, commodity tokens, a DEX and AMMs, and custody primitives in escrows and multi-signature accounts.
+
+| What it carries | Approximate size | What it would be, in a bank |
 |---|---|---|
-| **Critical** | 13 | Control function entirely absent; no equivalent exists in the XRPL model |
-| **High** | 7 | Control function absent or present only in a degraded form |
-| **Moderate** | 3 | Control function exists informally but without governance rigour |
-| **Low** | 1 | Control function exists and is reasonably effective |
-| **Structural** | 2 | Gap is inherent to the decentralised model and cannot be closed by process alone |
+| XRP | $59.4bn market cap (2026-12-02) | Settlement asset |
+| RLUSD on the ledger | $768.8m (2026-12-02) | E-money |
+| Energy tokens (Justoken) | ~$861m | Commodity tokens |
+| Tokenised Treasuries (Ondo, Guggenheim, OpenEden) | ~$300m | CSD and custody |
+| Diamond-backed tokens (Ctrl Alt) | ~$280m | Commodity securities |
 
-Of the 26 control functions assessed, 13 are **entirely absent** in the XRPL model. One is reasonably effective (functional testing via CI), three exist informally, seven are present only in a degraded or unevidenced form, and two are structural gaps that no process can close.
+The rest is smaller and the same in kind: EURCV, the DEX, AMM pools, payment channels, NFTs. Each line, if a bank ran it, would sit under dedicated supervision, mandatory controls, independent audit and board oversight. The full measure, and what it implies for proportionality, is in the [exposure companion](XRPL-How-much-is-at-stake.md).
 
----
+### 5.2 The regulatory perimeter
 
-## 4. Why the Traditional Model Cannot Be Directly Replicated
+No regulator supervises the protocol. Regulators supervise entities, and the entities are arriving.
 
-The comparison above is not an argument that the XRPL should adopt a bank's governance structure. Several structural properties of the XRPL make direct replication impossible and, in some respects, undesirable:
-
-### 4.1 No Employment Relationship or Hierarchical Authority
-
-In a traditional institution, control functions have authority because they operate within an employment hierarchy. The security team can block a release because the CISO has authority delegated from the board, and the developer's employment depends on following the process.
-
-On the XRPL, there is no employment relationship between the developer community, the repository maintainers, the XRPL Foundation, and validator operators. Anyone can propose an amendment. Anyone can write code. Anyone can review. No one can compel a validator to vote a particular way. No one can compel a developer to submit to a security review. Authority must come from **community norms and evidence quality**, not from hierarchy.
-
-This is both a strength and a vulnerability. It means no single entity can capture the governance process, but it also means no single entity can enforce governance discipline. When Ripple-affiliated maintainers self-merged security-critical code (XLS-0056), there was no authority that could have prevented it. Equally, when community members raised concerns (@dangell7's "This doesn't seem right"), there was no authority to ensure those concerns were resolved before merge. The governance framework must work through community adoption and validator expectations, not through organisational hierarchy.
-
-### 4.2 No Central Governing Body
-
-The XRPL has no board of directors with fiduciary accountability for protocol governance. The XRPL Foundation serves an administrative and community coordination role but explicitly does not govern protocol decisions. There is no body that can define risk appetite, mandate controls, or hold individuals accountable for governance failures.
-
-This means the second line (risk oversight) and third line (independent assurance) have no institutional home. Risk management, compliance, and audit functions require a governing body to report to and derive authority from. Without one, these functions cannot exist in their traditional form.
-
-### 4.3 Censorship Resistance as a Design Goal
-
-Traditional governance relies on central authority to enforce controls. A regulator can compel a bank to implement controls. A CISO can block a release. A board can dismiss a CEO.
-
-The XRPL's decentralisation is a feature, not a bug. The absence of central authority is what makes the network censorship-resistant and sovereign. Any governance framework must operate within this constraint, providing validators with **better information and evidence** to support their decisions, not replacing their sovereign authority with centralised approval gates.
-
-### 4.4 The Strengths of the Decentralised Model
-
-The XRPL model has properties that traditional FiServ governance lacks:
-
-| Property | XRPL Advantage |
-|---|---|
-| **No single point of failure in governance** | No individual, team, or regulator can unilaterally approve or block a protocol change. A compromised or captured governance function cannot force through a malicious change. |
-| **Sovereign decision-making** | Each validator makes an independent assessment. Groupthink is possible but not structurally enforced. |
-| **Public transparency** | All code, specifications, and (ideally) evidence are public. Traditional FiServ governance is opaque (internal audit reports, risk assessments, and regulatory findings are confidential). |
-| **Open participation** | Anyone can propose amendments, write specifications, contribute code, review, test, and threat-model. The XLS-0056 vulnerability was found by an independent researcher, a category of contributor that cannot exist in proprietary financial systems. Traditional FiServ restricts these functions to employees and contracted auditors. |
-| **No regulatory capture** | No regulator can mandate changes to the protocol for political or jurisdictional reasons. The protocol serves all users equally. |
-
-These are real strengths. The goal is not to eliminate them but to complement them with the control functions that the decentralised model lacks.
-
----
-
-## 5. The Emerging XRPL Risk Profile
-
-### 5.1 From Cryptocurrency to Financial Infrastructure
-
-The XRPL's risk profile has fundamentally changed. It is no longer just a cryptocurrency network; it is becoming a multi-asset financial platform:
-
-| Asset / Function | Description | Traditional FiServ Equivalent | Approximate Value |
-|---|---|---|---|
-| **$XRP** | Native asset | Settlement asset (like cash in a payment system) | $59.4bn market cap (2026-12-02) |
-| **$RLUSD** | Ripple-issued USD stablecoin, NYDFS-regulated | E-money / payment token (like a prepaid balance) | $768.8m on-ledger (2026-12-02) |
-| **EURCV** | Société Générale EUR stablecoin, MiCA-compliant | Regulated e-money | Active on XRPL |
-| **DEX** | On-ledger order book exchange | Trading venue / exchange | Active |
-| **AMMs** | Automated market makers | Liquidity pools / market-making service | Active |
-| **U.S. Treasury tokens** | Ondo OUSG, Guggenheim, OpenEden tokenised treasuries | Central securities depository / custodian | ~$300M |
-| **Diamond-backed tokens** | Ctrl Alt / Billiton Diamond | Commodity-backed securities | ~$280M |
-| **Energy tokens** | Justoken JMWH | Commodity tokens | ~$861M |
-| **Payment channels** | Streaming micropayments | Payment rails | Active |
-| **Escrows** | Time-locked / conditional payments | Escrow / trust services | Active |
-| **Multi-signature accounts** | Shared custody with quorum requirements | Joint accounts / corporate treasury controls | Active |
-| **NFTs** | Non-fungible tokens | Unique digital assets / collectibles | Active |
-
-*Values are February 2026 readings. XRP and RLUSD were re-read on 2026-12-02; the remainder have not been re-based.*
-
-The platform now carries the functional characteristics of:
-
-- A **payment network** (XRP payments, RLUSD transfers, cross-border settlement)
-- A **trading venue** (DEX order books, AMM pools)
-- A **central securities depository** (tokenised treasuries, RWAs)
-- A **custody service** (multi-sig accounts, escrows)
-- An **asset issuance platform** (stablecoins, commodity tokens)
-
-Every one of these functions, if operated by a traditional financial institution, would be subject to dedicated regulatory oversight, mandatory security controls, independent audit, and board-level governance.
-
-### 5.2 The Regulatory Trajectory
-
-The regulatory environment is converging on digital assets:
-
-| Regulation | Jurisdiction | Relevance to XRPL |
+| Instrument | Where | Why it reaches the ledger |
 |---|---|---|
-| **MiCA** (Markets in Crypto-Assets Regulation) | EU | Regulates stablecoin issuers (RLUSD, EURCV) and crypto-asset service providers. Does not regulate the protocol, but regulated entities building on XRPL will face questions about protocol governance. |
-| **DORA** (Digital Operational Resilience Act) | EU | Requires financial entities to manage ICT risk, including third-party technology risk. Entities dependent on XRPL may need to demonstrate that the protocol has adequate governance. |
-| **NYDFS Virtual Currency Regulations** | New York, USA | RLUSD is NYDFS-regulated. The regulator will expect operational resilience of the underlying infrastructure. |
-| **Basel III / IV Crypto Asset Standards** | Global (BCBS) | Banks holding crypto assets must assess infrastructure risk. Protocol governance quality affects capital treatment. |
-| **FCA Crypto Roadmap** | UK | Developing regulatory framework for crypto trading venues and stablecoin issuers. Protocol governance will be a supervisory consideration. |
+| MiCA | EU | Regulates the stablecoin issuers and the service providers, who build on a protocol nobody regulates |
+| DORA | EU | ICT third-party risk: an entity that depends on the ledger has to show the dependency is governed |
+| NYDFS Part 200 | New York | RLUSD is regulated there, and the supervisor will ask about the infrastructure underneath it |
+| Basel crypto standards | Global | Infrastructure risk feeds the capital treatment of bank holdings |
+| FCA crypto regime | UK | A supervisory consideration for venues and stablecoin issuers |
 
-The regulatory trajectory creates **second-order governance pressure**: even if no regulator directly supervises the XRPL protocol, regulated entities building on the XRPL will be required to demonstrate that the infrastructure they depend on has adequate governance. If the protocol's governance cannot satisfy regulatory scrutiny, regulated entities will face barriers to building on it.
+The pressure is second-order and it is enough. A regulated entity has to show that what it depends on is adequately governed. If the protocol cannot survive that question, building on it gets harder every year.
 
-### 5.3 The Accountability Vacuum
+### 5.3 Nobody is accountable
 
-In a traditional FiServ institution, accountability for governance failures is clearly defined:
+In a bank, accountability has names attached. The board answers for governance, the CISO for security control, the CRO for risk, and individuals under SM&CR for the decisions in their remit.
 
-- The **board** is accountable to shareholders and regulators for governance effectiveness
-- The **CISO** is accountable for security control adequacy
-- The **CRO** is accountable for risk management effectiveness
-- **Individual managers** are accountable through the Senior Managers and Certification Regime (SM&CR in the UK) or equivalent
+Here, nobody answers for anything. If a vulnerable amendment activates, the people who wrote it owe nothing to the operators who voted for it, the operators owe nothing to each other, and the maintainers owe the community nothing beyond reputation. If the development process is inadequate, no body defines adequacy. If risk is unmanaged, no function has a mandate to manage it.
 
-On the XRPL:
+That is the root cause of XLS-0056, and it is not incompetence. Nobody was responsible for requiring a threat model, so nobody required one. In an open-source project anyone *can* supply these controls. Nothing makes anyone *must*.
 
-- **Who is accountable if a vulnerable amendment activates?** No one, formally. The developers who wrote the code, whether Ripple employees, external contributors, or independent researchers, are not accountable to validators. Validators are not accountable to each other. The XRPL Foundation is not accountable for protocol governance. The repository maintainers who merged the code are not accountable to the community beyond reputational consequences.
-- **Who is accountable if the development process is inadequate?** No one. There is no governance body that defines development standards or holds any contributor or maintainer to them.
-- **Who is accountable for risk management?** No one. There is no risk management function and no one with a mandate to create one.
+## 6. What can be borrowed
 
-This accountability vacuum is the structural root cause of the XLS-0056 failure. The vulnerability was not caused by incompetent individuals. It was caused by the absence of governance structures that would have required threat modelling, security review, and adversarial testing. No one was responsible for ensuring these controls existed, so no one ensured they existed. The open-source development model means anyone *can* contribute these controls, but the absence of governance norms means no one *must*.
+None of the missing artefacts needs a central authority. Each is something the people already doing the work can produce, and most map onto a gate in the [governance proposal](XRPL-Release-Governance.md).
 
----
-
-## 6. Bridging the Gap: What the XRPL Can Adopt
-
-The XRPL cannot replicate the three lines of defence model, but it can adopt specific control functions that address the most critical gaps while preserving decentralisation. The Release Governance Framework proposes mechanisms for several of these. This section maps them to the traditional control functions they substitute for.
-
-### 6.1 First-Line Equivalents (Development Controls)
-
-These can be implemented through repository policy, CI/CD, and maintainer discipline. They do not require centralised governance:
-
-| Traditional Control | XRPL Mechanism | Framework Gate |
+| What a bank does | What this can do instead | Gate |
 |---|---|---|
-| Peer code review with formal approval | Branch protection: required reviewers, formal GitHub approval, no self-merge | Gate 2 |
-| Security code review | Independent security reviewer role (community or contracted) | Gate 2 |
-| Security testing (SAST) | CI-integrated SAST (CodeQL, Semgrep) | Gate 3 |
-| Adversarial testing | Adversarial test matrix derived from threat model | Gate 3 |
-| Pre-production environment testing | Testnet validation with soak period and bug bounty | Gate 4 |
-| Change classification | PR classification system (Class A/B/C/D) with escalation rules | Gate 2 |
-| Rollback planning | Documented rollback/disable strategy before amendment enters voting | Gate 6 |
+| A peer reviews the change, and a separate team reviews it for security | Required reviewers, no self-merge, and an independent security reviewer role | 2 |
+| Static analysis plus a penetration test | SAST in CI, and an adversarial test matrix built from the threat model | 3 |
+| Staging and UAT, with a soak period | Testnet validation with a soak period and a scoped bounty | 4 |
+| The change board classifies the change and assesses impact | Change classes A/B/C/F, escalation rules and an impact assessment | 2 |
+| Risk accepts what remains | Documented acceptance of unmitigated threats, signed by someone other than the spec author | 1 |
+| A rollback plan before deployment | A disable strategy agreed before the vote opens | 6 |
+| Internal audit tests the process | Post-incident retrospectives and community gap analysis | none |
+| External audit attests to the controls | OpenSSF Scorecard, which covers repository hygiene and not governance | none |
+| A supervisor examines the institution | Nothing available | — |
 
-### 6.2 Second-Line Equivalents (Risk Oversight)
+Four gaps do not close this way, and it is worth saying so plainly: no regulator supervises the protocol; nobody is bound to follow any of this; a governance failure carries no sanction beyond reputation; and nobody can see how amendments interact, because there is no single view of the risk surface.
 
-These are harder to implement without a governing body, but can be partially addressed through structured processes and community participation:
+## 7. What a validator should ask for
 
-| Traditional Control | XRPL Mechanism | Framework Gate |
-|---|---|---|
-| Threat modelling / risk assessment | Community threat modelling process with open contribution window | Gate 1 |
-| Risk acceptance | Documented risk acceptance for unmitigated threats, signed off by maintainer who is not the spec author | Gate 1 |
-| Security governance | Published security policy and control standards for the rippled development process | Framework-wide |
-| Independent challenge | Community threat contributors and security reviewers with public attribution | Gates 1, 2, 3, 4 |
-| Evidence-based decision-making | Evidence pack compiled from all gates, published for validator review | Gates 5, 6 |
+The framework moves evidence production to the people who do the work. Gates 0 to 4 and gate 7 are the maintainer's, the reviewer's, the tester's and the release manager's job. Gate 5 packages the result. Gate 6 is the activation evidence. The validator reads the pack and judges whether the scrutiny was adequate, which is one job rather than eight.
 
-### 6.3 Third-Line Equivalents (Independent Assurance)
-
-Traditional third-line functions (internal audit, external audit, board oversight) have no direct equivalent in the XRPL model. However, partial substitutes exist:
-
-| Traditional Control | XRPL Mechanism | Effectiveness |
-|---|---|---|
-| Internal audit | Post-incident retrospectives (reactive, not proactive); community gap analysis (e.g., the XLS-0056 SDLC analysis that produced these governance documents) | Weak; depends on community initiative, not institutional mandate |
-| External audit | OpenSSF Scorecard provides automated third-party assessment of repository security practices | Partial; covers repository hygiene but not governance process effectiveness |
-| Board oversight | No equivalent. The XRPL Foundation could potentially serve a governance coordination role (not authority) if mandated by the community. | Absent |
-
-### 6.4 What Cannot Be Bridged
-
-Some gaps are inherent to the decentralised model and cannot be closed by governance process alone:
-
-| Gap | Reason | Risk Implication |
-|---|---|---|
-| **Regulatory oversight of the protocol** | No jurisdiction governs the protocol. Regulators govern entities, not decentralised networks. | The protocol has no external accountability mechanism. Governance quality depends entirely on community self-discipline. |
-| **Binding accountability for governance failures** | No employment relationship, no fiduciary duty, no contractual obligation between developers, validators, and users. | When governance fails (as in XLS-0056), there is no formal accountability. Reputational incentives exist but are weaker than legal or regulatory accountability. |
-| **Mandatory compliance** | No authority can compel adoption of governance controls. | The framework is voluntary. Validators can choose to ignore it. Developers can choose not to produce evidence. |
-| **Enterprise Risk Management** | ERM requires a single entity with visibility across all risk domains. The XRPL has no such entity. | Risks are assessed in isolation (if at all). Interaction effects between amendments, cumulative attack surface growth, and systemic risk are not managed. |
-
----
-
-## 7. The Validator as Informed Decision-Maker
-
-### 7.1 Reframing the Validator Role
-
-Expecting validators to replicate the work of eight control teams is structurally unreasonable, so the framework moves the evidence production to the development ecosystem — Gates 0–4 and Gate 7 are the work of maintainers, reviewers, threat contributors, testers and the release manager, and Gate 5 packages the result — leaving the validator one job: reading the pack at Gate 5 and the activation evidence at Gate 6, and judging whether the scrutiny was adequate.
-
-### 7.2 The Validator Decision Framework
-
-The Release Discussion document proposes a decision framework that converts the traditional multi-function control chain into a checklist that validators can evaluate:
+Nine questions do most of it.
 
 ```
-IF (no threat model exists) THEN reject
-IF (no adversarial test matrix) THEN reject
-IF (self-merge on Class A/B PRs) THEN reject
-IF (unresolved reviewer concerns) THEN reject
-IF (no security attestation) THEN reject
-IF (no testnet validation period completed) THEN reject
-IF (bug bounty engagement below minimum thresholds) THEN evaluate risk
-IF (unresolved critical/high bug bounty findings) THEN reject
-IF (all gates passed with credible evidence) THEN evaluate technical merit
+IF (no threat model exists)                  THEN reject
+IF (no adversarial test matrix)              THEN reject
+IF (self-merge on a Class A or B change)     THEN reject
+IF (reviewer concerns are unresolved)        THEN reject
+IF (no security attestation)                 THEN reject
+IF (no testnet soak completed)               THEN reject
+IF (unresolved critical or high findings)    THEN reject
+IF (bounty engagement is below threshold)    THEN judge the risk
+IF (all gates passed with credible evidence) THEN judge the merit
 ```
 
-This is a simplified proxy for the multi-layered control chain that exists in traditional FiServ. It is not as robust, but it transforms the validator vote from an uninformed trust decision into an evidence-based governance decision.
-
-### 7.3 Default Position
-
-In traditional FiServ, the default position is **do not deploy** until all gates are passed. The burden of proof lies with the change proposer.
-
-The same principle should apply to the XRPL: **in the absence of security evidence, validators should abstain or vote against.** The burden of proof lies with the amendment proposer to demonstrate that adequate scrutiny has occurred. This is not obstructionism; it is the standard that every regulated financial institution applies to production deployments.
-
----
+The default matters as much as the list. In a bank the change does not ship until the gates pass, and the burden sits with whoever wants it. The same rule here means abstaining or voting no when the evidence is absent. That is not obstruction. It is the rule every institution in section 1 already works to.
 
 ## 8. Conclusion
 
-The XRPL is functionally equivalent to a payments network, a trading venue and a securities depository. Its governance bears no structural resemblance to the governance applied to any of them: in each, the path from development to production traverses independent functions with authority to block, while on the XRPL those functions collapse into the validator amendment vote.
+The XRPL is functionally a payments network, a trading venue and a securities depository. Its governance resembles none of them. In each, the path from development to production runs through independent functions with the authority to block; here those functions collapse into a single validator vote.
 
-That is not a failure of validators. It is a structural design gap, and the remedy is not to centralise governance but to produce the evidence that lets a validator decide, and to make missing evidence grounds for rejection. The XRPL cannot have a CISO, a risk committee or a regulator. It can have threat models, independent review, adversarial testing, testnet validation and evidence packs — the output of the three lines, if not the lines themselves.
+That is not a failure of validators. It is a design gap, and the remedy is not to centralise governance but to produce the evidence that lets a validator decide, and to make missing evidence grounds for rejection. The XRPL cannot have a CISO, a risk committee or a regulator. It can have threat models, independent review, adversarial testing, testnet validation and evidence packs: the output of the three lines, if not the lines themselves.
 
-**The question is not whether the XRPL should be governed like a bank, and it is not whether the ledger is secure. It is whether a process that changes the rules for every account at once — irreversibly, and without asking them — should hand the deciding validators a threat model, an adversarial test record and a review attestation before they vote, and publish them to everyone who will inherit the result. On the evidence of XLS-0056, the process produces none of the three. That is not a verdict on the ledger's safety. It is a statement about what its process owes the people who carry the consequence.**
+**The question is not whether the XRPL should be governed like a bank, and it is not whether the ledger is secure. It is whether a process that changes the rules for every account at once, irreversibly and without asking them, should hand the deciding validators a threat model, an adversarial test record and a review attestation before they vote, and publish them to everyone who will inherit the result. On the evidence of XLS-0056, it hands them none of the three. That is not a verdict on the ledger's safety. It is a statement about what its process owes the people who carry the consequence.**
 
 ---
-
-## Sources
 
 ### Method
 
