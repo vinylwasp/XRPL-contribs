@@ -87,6 +87,24 @@ if (!sleAccount)
 
 This kind of bug is simple in hindsight, but it is not necessarily easy to catch through ordinary functional tests. It requires tests that deliberately combine signer ordering, non-existent accounts, valid and invalid signer identities, and multi-account Batch construction.
 
+## How close to activation it was
+
+The disclosure report records that the amendment "was in its voting phase and had not been activated on mainnet". The ledger record is more specific, and it is the most consequential fact in this review.
+
+`Batch` crossed the 80 percent threshold and started its fourteen-day activation countdown at ledger 102,357,249, which closed at 18:33:40 UTC on 19 February 2026 — the day the flaw was disclosed. It lost majority at ledger 102,358,273, closed at 19:40:12 UTC: one hour, six minutes and thirty-two seconds later. Against the fourteen days required, the countdown stood at 1h 6m.
+
+Both events are `EnableAmendment` pseudo-transactions in the ledger itself, flagged `tfGotMajority` and `tfLostMajority` against amendment ID `894646DD…5812FB6`, so neither depends on a third-party tracker:
+
+Source: [ledger 102,357,249, tfGotMajority](https://livenet.xrpl.org/ledgers/102357249) · [ledger 102,358,273, tfLostMajority](https://livenet.xrpl.org/ledgers/102358273) · [XRPL Vulnerability Disclosure Report](https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026)
+
+Two things follow.
+
+The first is about the margin. The ledger stores the record of a majority, not the vote count that produced it, so the exact count at that flag ledger is not recoverable from public ledger state. What can be said is that the threshold was crossed and then lost inside an hour of validators being asked to vote against it, which is the behaviour of a vote held at the line rather than comfortably above it.
+
+The second is about which control was doing the work. Had the majority held, activation would have fallen fourteen days later, on 5 March 2026. The disclosure arrived on the day the clock started. The mechanism standing between this flaw and the network was therefore time, not process — and the timing was luck. A disclosure three weeks later would have found the amendment live, with the signer bypass already available to anyone who read the diff.
+
+One sentence in the disclosure report sits awkwardly against this. It states that "even before this bug was reported, the `Batch` amendment was disabled due to extra caution around ensuring the `fixBatchInnerSigs` amendment activated first." An amendment that was disabled did not stop being voted for, and did not stop crossing the threshold on 19 February. Caution about amendment ordering existed; it was not the control that stopped this.
+
 ## Interaction between PR #5060 and PR #6069
 
 The vulnerability was not just a single typo in isolation. It appears to have emerged from the interaction of two changes.
