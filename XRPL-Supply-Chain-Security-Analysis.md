@@ -4,6 +4,7 @@
 **Author:** Chris Lethaby (Vinylwasp), with Claude Opus
 **Audience:** XRPL validators, developers, wallet builders, ecosystem integrators
 **Status:** Discussion, open for community contribution
+**Updated:** 2026-12-02 — new section on the regulatory view of an open-source dependency (DORA Art. 16(8)); amendment activation added to the supply chain map as a fourth chain; release-asset check re-read on the same date.
 **Companion:** [XLS-0056 Security SDLC Analysis](XLS-0056-secure-dev.md), [XRPL STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md)
 
 ---
@@ -12,7 +13,7 @@
 
 The XRPL ecosystem has a software supply chain that runs from developer workstations through GitHub to npm registries to validator nodes to ~$66bn in on-ledger assets (read 2026-12-02). In April 2025, an attacker compromised one link in that chain (a single npm maintainer's credentials) and injected a private key exfiltration backdoor into xrpl.js, the official JavaScript library with 135,000+ weekly downloads. The backdoor shipped in 5 npm versions over 12 hours before it was caught by an external security researcher.
 
-That incident was the client library chain. The consensus node chain (rippled) has different but equally significant supply chain risks that have not been publicly analysed. This document examines both.
+That incident was the client library chain. The consensus node chain (rippled) has different but equally significant supply chain risks that have not been publicly analysed. This document examines both, then follows the path past them — from the package registry to the state change that activates on mainnet.
 
 ---
 
@@ -50,7 +51,7 @@ C++ Dependencies (Conan package manager)
   v
 Binary build
   │
-  ├── No pre-built binaries on GitHub releases (0 assets on 3.1.2, 3.1.1, 3.1.1-rc1)
+  ├── No pre-built binaries on GitHub releases (0 assets on 3.4.1, 3.4.0, 3.3.0 — re-checked 2026-12-02)
   ├── Validators build from source or use package repositories
   │
   v
@@ -94,8 +95,61 @@ XRPL-Standards repository (GitHub)
 rippled implementation follows spec
   │
   v
-Amendment activates on mainnet (irreversible)
+Amendment merged and released (inert until activated — see Chain 4)
 ```
+
+### Chain 4: Amendment Activation
+
+Four hops, four handovers. At each one the next party needs something in order to act on what it is being given, and at none of them does that thing exist.
+
+```
+HOP 1 · Amendment merged and enabled in a release
+        present, inert, described nowhere outside a release note
+  │
+  ├── now: a name in the amendment registry and a dormant flag
+  │
+  └── owed: an amendment record
+             · the ledger-state delta, in words
+             · the invariant it must preserve
+             · blast radius: accounts, issuers, trustlines, existing objects
+             · class (A/B/C/F), and why it is that class
+             · named author, reviewers, and what they could not resolve
+  v
+HOP 2 · Validator signalling — 80% of trusted validators, held 14 days
+        a vote count, and no dossier to vote against
+  │
+  ├── now: a support percentage, rising or falling
+  │
+  └── owed: a decision pack
+             · threat model, with the adversary named
+             · adversarial test matrix and its results
+             · independent review attestation
+             · unresolved concerns, each with an owner
+             · residual risk, and who accepted it
+  v
+HOP 3 · Activation — one ledger-wide state change, at a ledger index
+        no notice to operators, no version, no deployment, no rollback
+  │
+  ├── now: a ledger index at which behaviour changes
+  │
+  └── owed: an activation notice
+             · the effective ledger index and time
+             · who is affected, and how
+             · what to monitor in the first week
+             · the disable path, or an explicit "none exists"
+  v
+HOP 4 · Inheritance — every account, issuer, holder and integrator
+        now running under rules they were never asked about
+  │
+  ├── now: silence; the change is inherited by default
+  │
+  └── owed: an adopter statement
+             · which deployments are affected, and which are not
+             · what the institution tested, against which artefact
+             · where its own evidence is filed, for its supervisor
+```
+
+The first three chains deliver code to someone who chose to take it. The fourth delivers behaviour to everyone who did not. Read its four hops as handovers — code to operators, a proposal to validators, a state change to every holder, and a consequence to institutions — and read each *owed* block as the minimum the receiving party would need in order to act. None of the four exists today. At the moment of decision the only public record is a vote count.
 
 ---
 
@@ -146,7 +200,7 @@ This means:
 
 2. **GitHub Actions are the build chain.** CI workflows run on GitHub-hosted runners. A compromised workflow file could exfiltrate signing keys, inject code during build, or modify test results to suppress failures.
 
-3. **No independent build verification.** Releases have zero binary assets (verified: 3.1.2, 3.1.1, 3.1.1-rc1 all show 0 assets on GitHub). Validators build from source, which is good for auditability but means each validator trusts their own build environment, their Conan dependency resolution, and the state of the GitHub repository at the time they pull.
+3. **No independent build verification.** Releases have zero binary assets (re-verified 2026-12-02: 3.4.1, 3.4.0 and 3.3.0 all show 0 assets on GitHub). Validators build from source, which is good for auditability but means each validator trusts their own build environment, their Conan dependency resolution, and the state of the GitHub repository at the time they pull.
 
 4. **The XRPL-Standards repository is a trust anchor.** Specs define what the code should do. A compromised spec (a subtle change to authentication semantics, for example) could legitimise a malicious implementation that reviewers accept because "it matches the spec."
 
@@ -211,6 +265,30 @@ Lock files are committed, which is correct. What is missing is `npm audit` in CI
 
 ---
 
+## The Regulated View of an Open-Source Dependency
+
+Everything above is an engineering question: is this dependency safe, and can I tell whether it changed? A supervisor asks a different one, and it has a different answer: **who is accountable for the code, and what must be evidenced before it runs in production?** Until recently that question was implicit. It is now written down, with article numbers.
+
+**DORA puts source review before deployment.** Commission Delegated Regulation (EU) 2024/1774, Article 16(3), requires the institution's procedure to include source-code reviews using static and dynamic testing. Article 16(8) extends that beyond the institution's own code: "proprietary software and, where feasible, the source code provided by ICT third-party service providers or **coming from open-source projects**, are to be analysed and tested … prior to their deployment in the production environment." Recital 16 gives the reason — you review the code you acquire, including proprietary code from providers, to assess its integrity before you rely on it.
+
+**The same standard requires an inventory.** Financial entities must track the third-party libraries, "including open-source libraries", used by services supporting critical or important functions, and monitor their versions and updates. That is an SBOM obligation in all but name, and it is the one the section above already says is missing here: no published SBOM, no attestation, nothing an operator can hold up against what they built.
+
+**Which leaves the duty without a counterparty.** Each row below has an owner on the adopting side, and none has one on the producing side. The regulation assumes there is someone to ask — a provider with a policy, an artefact and a vulnerability process. On a single-implementation ledger the only party who could answer is the maintainer, and nothing currently requires them to.
+
+| Duty | Who owes it | What exists on the XRPL today |
+|---|---|---|
+| Inventory of open-source libraries | The adopting financial entity | No SBOM per release. `conan.lock` pins the C++ set; nothing describes it to a third party. |
+| Source review with static and dynamic testing | The adopting entity, "where feasible" | Code is public and reviewable. Nothing is scheduled, published or reproducible per change. |
+| Testing before deployment to production | The adopting entity | Validators build and run when they choose. There is no deployment gate, and no notice that a deployment is due. |
+| A published cybersecurity policy for the codebase | Nobody, currently | Nothing at protocol level. The gates proposed in the governance document are the nearest thing, and they are a community proposal. |
+| Vulnerability handling and incident reporting | The adopting entity; no protocol-level equivalent | `SECURITY.md` and the April 2025 disclosure show the client-library chain can do this. The consensus-node and amendment chains have no equivalent record. |
+
+The conclusion is narrower than it first appears, and stronger for it: **the duty attaches to the wrong event.** An operator who analyses and tests the source before upgrading its validator has done exactly what Article 16(8) asks, and is no better off. The rules governing every account change later, at activation, triggered by other people's votes, with no version to pin, no notice to schedule against and nothing to roll back. The regulation assumes that the moment of deployment and the moment of change are the same moment. On this ledger they are months apart.
+
+One limit on this section, stated rather than implied: DORA has applied since 17 January 2025, so none of the above is a forecast. Whether a public ledger's maintainer owes any of it directly is a separate legal question, and this document does not settle it. What it does settle is that the duty exists on the adopting side, and has no counterpart on the producing side.
+
+---
+
 ## What Validators Should Verify
 
 Validators are the last line of defence. When they build and run a new rippled version:
@@ -237,7 +315,7 @@ Most validators do not do all of these, and there is no published checklist.
 | Publish SBOM with each release (SPDX or CycloneDX) | Low | Validators can verify dependency set |
 | Publish reproducible build instructions | Medium | Independent parties can verify binary integrity |
 | Publish pre-built signed binaries on GitHub Releases | Medium | Reduces variance in validator build environments |
-| Add Dependabot or Renovate for automated dependency CVE alerts | Low | Already flagged: 6 vulnerabilities on osa-website, likely similar on rippled |
+| Add Dependabot or Renovate for automated dependency CVE alerts | Low | Continuous alerting on the dependency set instead of periodic review |
 | Target SLSA Build Level 2 (scripted build, build service provenance) | High | Verifiable build chain |
 
 ### For the client library chain
@@ -293,5 +371,6 @@ The xrpl.js incident was handled well: fast detection (12 hours), transparent di
 - [rippled CONTRIBUTING.md](https://github.com/XRPLF/rippled/blob/develop/CONTRIBUTING.md)
 - [rippled SECURITY.md](https://github.com/XRPLF/rippled/blob/develop/SECURITY.md)
 - [Bybit Hack Technical Analysis, NCC Group](https://www.nccgroup.com/research-blog/in-depth-technical-analysis-of-the-bybit-hack/)
+- [Commission Delegated Regulation (EU) 2024/1774 (DORA ICT risk management RTS), Art. 16](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202401774)
 - [SLSA: Supply-chain Levels for Software Artifacts](https://slsa.dev/)
 - [OpenSSF Scorecard](https://securityscorecards.dev/)
