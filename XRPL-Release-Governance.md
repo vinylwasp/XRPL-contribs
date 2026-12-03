@@ -12,6 +12,8 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 4.1 | 2026-12-03 | Three assurance tiers, P1–P3, keyed to change class rather than to sector. Tier declared by the publisher per release, challenged per amendment by any operator. Precedence clause added: an adopted XLS governs. |
+| 4.0 | 2026-12-03 | The gate is the publication. Build and publish split into separate events; the manifest becomes a condition of publication; Gate 5 re-addressed to the release; Gate 7 becomes the issuance control; withholding clause added. Gate numbers unchanged. |
 | 1.0 | 2026-02 | First draft after the XLS-0056 Batch finding. Six gates, gap analysis, adoption roadmap. |
 | 2.0 | 2026-03-25 | Rewritten from first principles. Change classification, separation of duties, gap analysis, standards alignment table. |
 | 3.0 | 2026-12-02 | Conformance revision. Every gate bound to a published practice clause; Gate 6, dependency and waiver rules added; evidence pack made a precondition; roadmap re-cut by consent required. |
@@ -27,7 +29,11 @@ These six terms carry the whole framework, and each is used in a specific sense.
 | Term | Meaning |
 |------|---------|
 | **Class A amendment** | Consensus, cryptographic or authentication change. Receives every gate. |
-| **Evidence pack** | The per-amendment artefact a validator reads before voting. Contents fixed by Gate 5. |
+| **Evidence pack** | The per-amendment artefact described in Gate 5. Published as part of a manifest. |
+| **Manifest** | The evidence pack for a given release, published with it. A release distributed without one is defective. |
+| **Tier** | P1, P2 or P3. The assurance level a release declares, set by the class of the most demanding change it carries. The minimum referred to elsewhere in this document is the minimum for the declared tier. |
+| **Publication** | The first moment a build is available to operators under a version identifier — package repository, container registry or announcement, whichever comes first. |
+| **Withholding** | A published commitment by operators not to vote yes on amendments first carried in a release until its manifest exists. The only enforcement this framework has, and it needs no protocol change. |
 | **Invariant** | A state property that must hold after every transaction (e.g. vault assets equal shares × price within one unit). Distinct from a test: a test checks one input, an invariant constrains all of them. |
 | **Waiver** | A time-bounded, owned, published decision to disable or downgrade a consensus-critical check. |
 | **Supported transition** | The change that moves an amendment from "in the binary" to "available to vote on" (`Supported::no` → `Supported::yes`). |
@@ -80,9 +86,9 @@ XRPL amendments are unique in software:
 
 1. **Irreversible.** Once more than 80% of *trusted* validators have supported it for two consecutive weeks, the amendment activates permanently. Only votes from validators a server trusts are counted, and a validator can vote from the first ledger after it installs the build. There is no rollback. The only remedy is a new amendment that undoes the change (requiring another 80% vote).
 
-2. **Decentralised activation.** No single entity controls activation. Each validator operator makes a sovereign voting decision. This framework cannot mandate validator behaviour; it can only ensure they have the evidence to make informed decisions.
+2. **Decentralised activation, and no sitting.** No single entity controls activation, but there is also no moment at which validators decide. Votes travel with validation messages and are tallied on flag ledgers; a validator can vote from its first validation after installing, and where no vote is configured the build's default vote applies. This framework cannot mandate validator behaviour. It can put the evidence where the decision is actually taken — publication — and give operators a reason to withhold until it exists.
 
-3. **Two-phase release.** Code is built centrally (maintainer team merges PRs, builds binaries). Activation is decentralised (validators vote). The security gap sits between these two phases: code ships in a binary, validators see it's available, but no structured security evidence tells them whether it's safe to activate.
+3. **The gap is at publication.** Code is built centrally and activated decentrally, but the handover between them is a publication, not a vote: a build appears in the package repositories and operators install it, often before any tally has opened. The gap is that nothing is required to accompany it.
 
 4. **Diverse contributors.** The Batch amendment's primary author (@dangell7) is an external contributor from Transia-RnD. The fix PR was by a Ripple core developer (@ximinez). The spec update was by another core developer (@mvadari). The bug was found by an external researcher (Pranamya Keshkamat) and an AI tool (Cantina Apex). The development community is not a single team with a single process.
 
@@ -92,23 +98,24 @@ Any governance framework must respect these realities.
 
 ---
 
-## Three Events, Not One
+## Four Events, Not One
 
-The gates below read as a single sequence of checkpoints, which makes the process look uniform. It is not. Consensus-affecting change crosses three separate events, each with its own actors, its own failure mode, and its own set of people who can cause it.
+The gates below read as a single sequence of checkpoints, which makes the process look uniform. It is not. Consensus-affecting change crosses four separate events, each with its own actors, its own failure mode, and its own set of people who can cause it. Build and publish are separated because they are separated in fact: one is invisible from outside, the other is the only event anyone can check.
 
 | Event | What happens | Who acts | Control in this framework |
 |---|---|---|---|
 | **1. Merge** | Code enters the repository | Author, reviewer, merger | Gates 2 and 3, partly |
-| **2. Build and publish** | A tag is pushed; CI builds, signs and distributes | Any account with write access | **Gate 7**, added in 3.2; nothing before it |
-| **3. Activation** | Validators signal support; the amendment enables | Validators | Gates 4, 5 and 6 |
+| **2. Build** | A tag is pushed; CI builds, tests and signs | Any account with write access | **Gate 7**, added in 3.2; nothing before it |
+| **3. Publish** | Packages, containers and the announcement appear; operators begin installing | Whoever pushes the artefact | **Gate 5** — the manifest the publication must carry |
+| **4. Activation** | The tally crosses; the amendment enables | Validators, by arithmetic | Gate 6 |
 
-Events 1 and 3 were covered before 3.2. Event 2 was not — and event 2 is the one that produces the artefact a validator installs. What follows describes the state Gate 7 exists to correct, as it stood on 2026-12-02.
+Event 2 is described below as it stood on 2026-12-02. Event 3 did not exist in the framework before 4.0, and is where the gate now sits.
 
 ### Event 1: who can land code
 
 Review happens. Across the 500 most recent merges (11 August to 1 December 2026) every one of the last 100 carried an approving review before merge; 241 of the 500 were merged by their author; fifteen accounts merged anything, and two of them performed 349. There is no `CODEOWNERS` file, so no review is required from anyone with security responsibility, and the default branch carries no readable protection rule — while `ripple/smart-escrow` carries a ruleset requiring an approving review, last-push approval, signed commits and squash-only merges. The controls exist and are pointed at a side branch.
 
-### Event 2: who can ship a binary
+### Event 2: who can build a binary
 
 The release path is one workflow, triggered by a tag. `on-tag.yml` fires on any push of a tag matching `[0-9]+.[0-9]+.[0-9]*` and then builds and tests, uploads the libxrpl Conan recipe, builds DEB and RPM packages, signs the RPMs with a private key held in repository secrets (`NEXUS_PACKAGES_PRIVATE_KEY`), publishes to the XRPLF repositories, and pushes the container image to Docker Hub with a token.
 
@@ -116,27 +123,63 @@ Nothing in that chain requires a second person. The tag is not a protected ref, 
 
 So the separation the merge gate establishes is erased one step later. The person who merged the code can tag it; the tag signs and publishes by itself. That is the default configuration rather than a hypothetical, and it takes one account with write access to exercise. Unchanged as of 2026-12-02.
 
+### Event 3: who can publish
+
+A build becomes real to an operator when it becomes installable: packages in the XRPLF repositories, the Conan remote, the container image, or the announcement that sends people looking. Whichever lands first, that is publication, and it is the moment the operator's decision window opens and begins to close. Nothing is required to accompany it today. The release note names the version and, sometimes, the amendments; the GitHub release object carries no assets at all.
+
+Publication is also the only one of the four events that is public, dated, attributable and binary — published or not — which is why the gate belongs here rather than at the vote.
+
 ### The two events not on the list
 
 Two further events deserve naming, and both are already half-covered.
 
-**The `Supported` transition** is a code change like any other, merged by one person, and it is what makes an amendment voteable. Gate 5 imposes a precondition on it and Gate 2 puts it in its own change class, but neither sits in the repository's own settings, which is where it would have to be enforced.
+**The `Supported` transition** is a code change like any other, merged by one person, and it is what makes an amendment voteable. Gate 5 imposes a precondition on publication, which is the step that follows it, and Gate 2 puts it in its own change class, but neither sits in the repository's own settings, which is where it would have to be enforced.
 
 **UNL publication** is the one act that decides whose votes count, and it sits outside every gate here. That is a boundary rather than a gap: this framework governs the code path, and the validator list is a separate trust root held by the organisations that publish one. Saying so is better than implying coverage the framework does not have.
 
+## The Gate Is the Publication
+
+Four changes. None renumbers a gate, because three case studies cite Gates 0–5 by number and would otherwise have to be rewritten for tidiness.
+
+1. **Build and publish are separate events.** The build is internal, attested and unauditable from outside; provenance proves an artefact came from a commit through a builder, not that the pack is complete or honest. Gate 7 governs the build. Publication is the event the framework gates.
+
+2. **The manifest is a condition of publication, not an accompaniment.** Contents: the artefacts from Gates 0–4, the assessment, unresolved concerns each with an owner, residual risk and who accepted it, and named signatories. A release distributed without one is defective by definition — on the day it ships, not on the day someone notices.
+
+3. **Gate 5 changes addressee and timing.** It stops being "structured evidence for validators before they vote" and becomes "the manifest published with the release". Gate 7 stops being an appendix and becomes the issuance control the manifest depends on. Gate 6 is unchanged.
+
+4. **The operator's decision moves to adoption.** They cannot decline the build and remain a validator; the protocol settles that at activation. What they choose is *when* to install, between publication and the date the tally forces it. That is a real choice with a real deadline, unlike a vote many operators cast by default.
+
+**The quorum is the enforcement, and it is dynamic.** More than 80% of trusted validators must support an amendment, and support is counted against the whole trusted set rather than against those who happen to vote. With 35 on the UNL, 29 must actively vote yes, so seven non-yeses block and six do not. But seven is the worst case — the figure when every validator is present and would otherwise vote yes. Absence counts the same as dissent, so fewer explicit noes suffice whenever some validators are offline, abstaining, or running a build that cannot vote; a smaller UNL needs fewer still. The blocking set is not a body. It is whatever residue of the threshold the amendment happens to meet on the day, and it can be produced by neglect as easily as by refusal. No protocol change, no accreditation body, no new signer: the manifest is published by whoever ships the build, and judged by each member on their own account. What operators add is a published commitment not to vote yes on anything first carried in a release until its manifest exists — and it is not hypothetical, because in September 2026 Batch was days from activation when votes were withdrawn and the clock reset.
+
+**The vote is a CAB decision, not a vote of confidence.** A CAB does not redo the work: it checks the pack against entry criteria published in advance, and records acceptance of the residual risk. A validator's yes should be two tests — that the manifest met the tier the release declared, and that this operator will carry what remains. The first is checkable only against a published, versioned list, which is why Gate 5 opens with the conformance statement; where no list exists, confidence in the team is the only thing a yes can mean. The second is attributable only if it is minuted: the protocol keeps a bit in a validation message, so the basis — manifest version and digest — has to be published by the operator.
+
+**What membership obliges.** The duty is owed by all thirty-five, not by the ones who happen to feel strongly. A validator on the UNL is not a passenger on someone else's decision, and five obligations follow — none of which needs anyone's consent:
+
+- **Vote on the manifest, not the publisher.** A yes asserts conformance with the declared tier and accepts the residual risk.
+- **Record the basis.** Version, digest and date, in public.
+- **Withhold explicitly, and on the build.** Configure `no` before installing, because a default vote may be yes and abstaining afterwards is consent; and write the commitment against the whole build, since the manifest is what says which amendments it carries.
+- **Keep an exception route for fixes.** Agree in advance the reduced pack that will satisfy the quorum in an emergency, so the block is never what delays a patch.
+- **Report the omission.** A release without a manifest is a public finding with a date.
+
+**What it does not fix.** The gate concentrates the decision in the publisher, and nothing physically stops a release going out without its manifest; what changes is that the omission is public, dated and attributable. The veto is symmetric too — the same arithmetic blocks a legitimate fix — which is what the exception route is for, and why the judgement of whoever withholds is the thing being trusted.
+
+**Legitimacy is procedural, not electoral.** Criteria published before the first release they apply to, applied equally to every publisher, decisions attributable. Whoever withholds, and however many, is exercising a protocol right if those three hold; if they do not, the same act is an oligarchy with a veto. Membership of the list can reasonably come to depend on it — the draft UNL application guide already asks for "active and correct participation" in governance, and *correct* is a definition, not a disposition.
+
+Which is why the baseline has to go to all thirty-five through the idea stage of the standards process rather than be written by the operators who feel most strongly. A standard adopted by a faction is a faction's standard, and the first question asked of it will be who agreed to it. Until an XLS is adopted, the commitment is version-pinned: operators apply a published draft, by version, and say so.
+
 ## Proposal: Eight Gates for Amendments
 
-Eight checkpoints from specification to validator voting and beyond. Each gate defines what evidence must exist and which published practice it implements. The gates apply to **amendment code** (consensus-affecting changes). Non-amendment changes continue with the existing PR review process, except where Change Classification escalates them.
+Eight checkpoints from specification to publication and beyond. Each gate defines what evidence must exist and which published practice it implements. The gates apply to **amendment code** (consensus-affecting changes). Non-amendment changes continue with the existing PR review process, except where Change Classification escalates them.
 
 ```
-XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──> Build ──> Validator ──> Post-activation
-  Draft       Model     Review                    Validation  Release    Evidence      Monitoring
- (Gate 0)   (Gate 1)  (Gate 2)    (Gate 3)       (Gate 4)  (Gate 7)   (Gate 5)       (Gate 6)
+XLS Spec ──> Threat ──> Code ──> Verification ──> Testnet ──> Build ──> Publish ──> Activation
+  Draft       Model     Review                    Validation  Release   Manifest    Monitoring
+ (Gate 0)   (Gate 1)  (Gate 2)    (Gate 3)       (Gate 4)  (Gate 7)   (Gate 5)     (Gate 6)
 ```
 
-Gate 7 is numbered last because renumbering would break every cross-reference in the series. It runs between Gates 4 and 5.
+Gate 7 is numbered last because renumbering would break every cross-reference in the series. It runs between Gates 4 and 5: the build precedes publication, and Gate 5 is what publication must carry.
 
-**Normative order.** Gates are numbered, but only some are strictly ordered: 0 and 1 precede code; 2 precedes merge; 3 and 4 precede the `Supported` transition; 7 precedes publication of the release; 5 is a precondition on that transition; 6 begins at activation. R1 adds one ordering rule across amendments, below.
+**Normative order.** Gates are numbered, but only some are strictly ordered: 0 and 1 precede code; 2 precedes merge; 3 and 4 precede the `Supported` transition; 7 precedes publication; 5 is a precondition on publication; 6 begins at activation. R1 adds one ordering rule across amendments, below.
 
 ### Gate 0: Specification includes security considerations
 
@@ -289,10 +332,11 @@ These are floors, not sufficiency tests. When engagement thresholds are not met,
 
 **Effort:** High. Process design, bounty programme, community coordination, infrastructure.
 
-### Gate 5: Structured evidence for validators
+### Gate 5: The release manifest
 
-**What changes:** When an amendment enters the validator voting window, a structured evidence pack is published alongside it:
+**What changes:** Every release carries a manifest, published at the same moment the build becomes installable. Per amendment, it contains:
 
+- **Conformance statement:** each requirement of the declared tier, the artefact satisfying it, and pass or fail — so that an operator's yes can be checked against a list rather than inferred from prose
 - **Security attestation summary:** What the amendment does, what security analysis was performed, what threats were identified and mitigated, what residual risks exist, and who signed each gate
 - **Threat model and invariant schedule:** The full community-contributed artefacts from Gate 1
 - **Verification statement:** What was proved, by what method, what was modelled and bridged, and what remains unproved
@@ -300,13 +344,13 @@ These are floors, not sufficiency tests. When engagement thresholds are not met,
 - **Waiver register:** Every disabled or downgraded check, with owner and expiry
 - **Validator guidance:** What to test on your own infrastructure, what to monitor after activation, how to disable if issues are found
 
-This is not a centralised approval gate. Validator voting is sovereign. This gate ensures validators have the information they need to make an informed decision. When a validator votes YES, they can point to the evidence pack and say "I reviewed this." When they vote NO, they can point to specific gaps.
+This is not an approval gate, and it does not make voting sovereign or otherwise. It is a condition of publication: the thing an operator can read before deciding when to install, and the thing a withholding operator can point at when asked why they have not voted.
 
-**The pack is a precondition, not a summary.** The pack's schema is published before it is first used, each earlier gate produces an input into that schema, and the pack must exist and be linked from the release notes **before** the `Supported` transition. A pack that summarises gates already passed is the softest artefact in the chain, and in the lending case it was never produced at all.
+**The manifest is a precondition on publication, not a summary of it.** The schema is published before it is first used, each earlier gate produces an input into it, and it must exist and be linked from the release notes **before** the build is distributed. A manifest that summarises gates already passed is the softest artefact in the chain, and in the lending case it was never produced at all.
 
 **What this would have changed:** Validators voting on the Batch amendment had no structured security information. No threat model. No testnet validation summary. No bounty results. They were voting based on the spec, the code, and community sentiment. The lending validators were in the same position nine months later: a spec, release notes and a blog post, with the audit and retrospection arriving months after voting opened.
 
-**How to implement:** Publish evidence packs in the XRPL-Standards repository alongside XLS specs. Announce through validator communication channels. Generate the pack from the gate artefacts rather than writing it fresh.
+**How to implement:** Generate the manifest from the gate artefacts rather than writing it fresh, publish it in the XRPL-Standards repository, and link it from the release notes and the tag. Announce through validator channels on the same day the packages appear.
 
 **Basis:** CISA et al., Secure by Design (take ownership of customer security outcomes; embrace radical transparency and accountability, demonstrated to customers and the public); SSDF PS.3.1 (securely archive the necessary files and supporting data, including integrity and provenance information, for each release); SSDF PS.3.2 (collect, safeguard, maintain and share provenance data, preferably in standards-based formats); SAMM Governance / Policy and Compliance. The pack is also the artefact a regulated adopter needs in order to meet its own obligations: Commission Delegated Regulation (EU) 2024/1774, Article 16(8), requires source code "coming from open-source projects" to be analysed and tested "prior to their deployment in the production environment", and the pack is what makes that possible for a change the adopter did not write and cannot schedule.
 
@@ -335,7 +379,7 @@ For twelve months after activation the amendment owner reports incidents and nea
 
 ### Gate 7: Release integrity
 
-**What changes:** The artefact validators install is produced by a path that needs a second person and leaves a record anyone can check.
+**What changes:** The artefact the manifest governs is produced by a path that needs a second person and leaves a record anyone can check.
 
 1. **Protected tags.** Creation of `refs/tags/v*` restricted to a release role, and the workflow verifies that the tagged commit is an ancestor of `develop` or `release/*` instead of trusting whoever pushed the tag.
 2. **A protected environment on the publish job.** The signing key, registry credentials and Docker token scoped to an environment with required reviewers, so that a tag push alone cannot sign.
@@ -369,13 +413,13 @@ The lending case is the whole argument. `fixCleanup3_1_3` through `fixCleanup3_4
 
 Not every change needs all eight gates. Amendments get the full treatment. Other changes get proportional scrutiny:
 
-| Class | Description | Required Gates |
-|-------|-------------|---------------|
-| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 8 |
-| **B. Protocol / Ledger State** | New ledger objects, protocol fields, serialisation, network messages | 0, 1 (scoped), 2, 3, 4, 5, 6 |
-| **C. Client / Integration** | SDK changes, tooling, documentation | 0, 2, 3 |
-| **D. Maintenance** | Bug fixes, dependency updates, refactoring | 2, 3 |
-| **F. Security-affecting fix** | Any change that alters validation, accounting, authorisation or freeze behaviour of an existing amendment, including fix amendments | Inherits the parent's class; never below B |
+| Class | Description | Required Gates | Tier |
+|-------|-------------|----------------|---|
+| **A. Consensus / Cryptographic** | Transaction validation, signing, key handling, amendment activation | All 8 | P3 |
+| **B. Protocol / Ledger State** | New ledger objects, protocol fields, serialisation, network messages | 0, 1 (scoped), 2, 3, 4, 5, 6 | P2 |
+| **C. Client / Integration** | SDK changes, tooling, documentation | 0, 2, 3 | P1 |
+| **D. Maintenance** | Bug fixes, dependency updates, refactoring | 2, 3 | P1 |
+| **F. Security-affecting fix** | Any change that alters validation, accounting, authorisation or freeze behaviour of an existing amendment, including fix amendments | Inherits the parent's class; never below B | P2 or higher |
 
 Gate 7 is a property of a release rather than of a change: every release shipping a Class A, B, C or F change passes it once, so the rows below list only the gates that attach to the change itself.
 
@@ -385,9 +429,29 @@ Class F exists because the loophole is real: a fix amendment is a bug fix by int
 
 ---
 
+## Assurance Tiers
+
+Three tiers, applied to the change rather than to the reader. The ledger is a single system carrying one aggregate risk: an insurer's policyholder is a bank's counterparty and both settle on the same ledger, so what a change needs is set by what it can do to that system, not by which regulated sector its consumers happen to sit in. There is no sector gradient inside a tier, and no operator-specific variant. One scale, applied evenly.
+
+| Tier | Declared for | What the manifest adds |
+|---|---|---|
+| **P1 Baseline** | Every release, whatever it carries | Conformance statement, named signatories, known defects, stated rollback position |
+| **P2 Regulated** | Class B and F — protocol fields, serialisation, ledger state, and security-affecting fixes | P1 + threat model, adversarial test results, testnet summary, waiver register |
+| **P3 Critical** | Class A — consensus, cryptographic, signing, activation | P2 + independent review attestation, residual risk accepted by name, build provenance |
+
+The gate set does not change: each class already specifies its gates, and Gate 7 attaches to every release. The tiers name the manifest those gates must produce, so that "the pack" is a thing an operator can demand by name rather than a paragraph in a proposal.
+
+**Declared by the publisher, challenged by anyone.** The tier is stated in the manifest and in the release note. Any operator may demand a higher tier for a named amendment; the demand is public, the reason is recorded, and if the tier is not met the operator withholds. No body decides this, no roster records who may ask, and the same amendment may be challenged by one operator and accepted by thirty-four.
+
+**A partial tier is a waiver, not a variation.** Where a requirement of the declared tier is not met, it is recorded as a waiver with an owner and an expiry, under the same rules that govern disabled checks. A tier met by waiver is a tier that has been paid for in public.
+
+**Precedence.** Where an adopted XLS differs from this framework on any of the above, the XLS governs. This document argues for a standard; it does not outrank one.
+
+---
+
 ## Separation of Duties
 
-The question is not whether code is reviewed. It is whether one person controls more than one step. Across the three events the same roles recur.
+The question is not whether code is reviewed. It is whether one person controls more than one step. Across the four events the same roles recur.
 
 | Act | Who does it now | A second person required? |
 |---|---|---|
