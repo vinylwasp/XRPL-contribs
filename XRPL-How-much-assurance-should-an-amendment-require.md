@@ -234,7 +234,7 @@ The Release Governance Framework is designed to address both risks. Its gates ar
 
 In the traditional model, at least eight independent control functions stand between development and production (code review, security, QA, change management, risk, compliance, release management, operations). On the XRPL, **all of these functions collapse into one**: the validator operator's amendment vote.
 
-The mapping in [§3.1](#31-control-function-mapping) sets out all twenty-six control functions against their XRPL equivalents. Two entries carry the argument, and both are taken up below: **operations acceptance**, which has no separate stage because it is the validator vote, and **post-implementation review**, which has no equivalent at all.
+The mapping in [§3.1](#31-assurance-artefact-mapping) sets out all twenty-six control functions against their XRPL equivalents. Two entries carry the argument, and both are taken up below: **operations acceptance**, which has no separate stage because it is the validator vote, and **post-implementation review**, which has no equivalent at all.
 
 ### 2.4 What the Validator Vote Actually Is
 
