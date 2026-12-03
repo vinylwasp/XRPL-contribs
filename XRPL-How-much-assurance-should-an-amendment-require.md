@@ -12,7 +12,11 @@
 
 ## The Question
 
-An amendment is not a release. A release is offered to operators who can decline it, stage it, pin it, roll it back, and wait for someone else to go first. An amendment is a single ledger-wide state change: once it reaches the activation threshold, every account, issuer, holder and integrator inherits the new rules at once, whether or not they upgraded and whether or not anyone asked them. The vote is revocable until it closes. The activation is not revocable at all.
+An amendment is not a release, but it arrives in one. A release ships amendments switched off, and they do nothing until the network turns them on. So an operator faces two decisions, not one: whether to run the code, and then whether to vote for what is in it.
+
+Both are gates, and the protocol enforces the first one harder than the second. Once an amendment is enabled, a server running an earlier version without its code is *amendment blocked*: it can no longer determine ledger validity, submit transactions or take part in consensus, whatever it voted. And nothing reaches 80% support, held for two weeks, unless the validators providing it are already running code that contains the amendment. The vote only decides anything after that.
+
+What every account inherits is the state change. Issuers, holders and integrators live under the new rules whether or not they upgraded and whether or not anyone asked them. The vote is revocable until it closes. The activation is not revocable at all.
 
 That asymmetry creates one obligation and only one: **the party who decides whether to activate must be given the evidence to decide.** Everything else in this document — the comparison with banks, exchanges and CSDs, the control functions, the framework — is downstream of that sentence.
 
@@ -81,7 +85,21 @@ Activation is a different system. An amendment ships in a release switched off a
 
 Only the second phase is decentralised. The first is an ordinary open-source repository with a concentrated maintainer group. Which is why the interesting question is not who writes the code, but what the people who switch it on are given.
 
-### 2.2 Open by design, concentrated in practice
+### 2.2 Upgrading is the first gate
+
+An amendment reaches an operator inside a release. They take it as a source build, or as a package from Ripple's repositories, on their own schedule. Nothing about that step is gated. No notice beyond a release note, no evidence pack, no test requirement, no attestation, and no signed binary on the GitHub release page: 3.4.1, 3.4.0 and 3.3.0 all carry zero assets, re-checked on 2026-12-02.
+
+The protocol enforces the consequence even though nothing enforces the process. A server without the code for an enabled amendment stops being a validator in any useful sense:
+
+> When an amendment is enabled, servers running earlier versions of `xrpld` without the amendment's source code no longer understand the rules of the network. Rather than guess and misinterpret ledger data, these servers become **amendment blocked** and can't: determine the validity of a ledger, submit or process transactions, participate in the consensus process, or vote on future amendments. ([xrpl.org](https://xrpl.org/docs/concepts/networks-and-servers/amendments))
+
+The same page is explicit that "the voting configuration of an `xrpld` server has no impact on it becoming amendment blocked". A vote cannot save a server that did not upgrade. Which makes the upgrade the operative decision and the vote the confirmation of it.
+
+Operators take it, and quickly. On 2026-12-03, all 35 validators on the UNL were running 3.4.1. Twenty-seven registered validators outside the UNL were already running 3.5.0 release candidates or a beta on live networks, against no published threat model or test record for what those builds contain.
+
+That is the fact worth sitting with. The cohort moves together, months before the vote closes, and it moves without evidence. What is missing from this step is not discipline. It is an artefact.
+
+### 2.3 Open by design, concentrated in practice
 
 The gap between the design and the practice is worth seeing in one place.
 
@@ -97,7 +115,7 @@ The gap between the design and the practice is worth seeing in one place.
 
 Concentration is not bad faith. Ripple has put by far the most engineering into the protocol, so it holds the pen. But it means the protocol inherits one team's habits. The self-merge, the closed review loop and the missing threat model in XLS-0056 were not protocol-level decisions. They were what that team did that quarter, and the protocol took them.
 
-### 2.3 The vote is the only gate
+### 2.4 The vote is the only evidence gate
 
 In a bank, operations acceptance comes last. By the time a change reaches it the code has been read by a peer, tested by a security team, run against an adversarial matrix, assessed by a change board, risk-rated, compliance-checked and approved for release. Operations is confirming that it can run something already validated.
 
@@ -105,15 +123,15 @@ On the XRPL the validator vote is all of that at once. The operator is being ask
 
 Nobody can do that competently. Section 3 sets out what each of those functions produces in an institution that has them, and what exists here instead.
 
-### 2.4 What validators actually receive
+### 2.5 What validators actually receive
 
 A bank's control functions each get evidence shaped for their job. Security gets SAST output and penetration test reports. The change board gets impact assessments and rollback plans. Risk gets likelihood and impact.
 
-A validator gets the specification, the source code, and nothing else. No threat model. No adversarial test results. No attestation. No risk assessment. No rollback plan. No operational guidance.
+A validator gets the specification, the source code, and a release note that names the amendment. No threat model. No adversarial test results. No attestation. No risk assessment. No rollback plan. No operational guidance.
 
 XLS-0056 reached the voting stage one vote short of activation with no security evidence in any of the six domains the framework covers. The operators voting on it were voting on trust.
 
-### 2.5 It cannot be undone
+### 2.6 It cannot be undone
 
 A bad release can be rolled back inside a change window. A bad amendment cannot be rolled back at all. The remedy is another amendment, another vote, another irreversible step, shipped by an emergency release that depends on the same operators upgrading quickly.
 
@@ -236,7 +254,9 @@ Four gaps do not close this way, and it is worth saying so plainly: no regulator
 
 The framework moves evidence production to the people who do the work. Gates 0 to 4 and gate 7 are the maintainer's, the reviewer's, the tester's and the release manager's job. Gate 5 packages the result. Gate 6 is the activation evidence. The validator reads the pack and judges whether the scrutiny was adequate, which is one job rather than eight.
 
-Nine questions do most of it.
+Before any of that there is a question operators answer every few months without being asked: **what am I running, and what is in it?** That is where an amendment enters the network, and it is the step with no evidence attached. Three releases have shipped since August — 3.3.0, 3.4.0, 3.4.1 — and none can be verified from the repository alone. Refusing to run a build that contains an amendment without a threat model is the same rule as the questions below, applied one step earlier. The framework already has a gate for it: Gate 7, release integrity. It is the only gate in the proposal addressed to this step, and nobody has yet been asked to pass it.
+
+Then the vote itself. Nine questions do most of the work.
 
 ```
 IF (no threat model exists)                  THEN reject
@@ -284,6 +304,8 @@ The rippled development process was independently analysed against the public re
 - [XRPL Release Governance Framework (Vinylwasp, 2026-03-05)](XRPL-Release-Governance.md)
 - [XLS-0056 Batch Amendment: Security SDLC Analysis (Vinylwasp, 2026-03-02)](XLS-0056-secure-dev.md)
 - [XRPL Vulnerability Disclosure Report (Feb 2026)](https://xrpl.org/blog/2026/vulnerabilitydisclosurereport-bug-feb2026)
+- [xrpld: Amendments, and amendment-blocked servers](https://xrpl.org/docs/concepts/networks-and-servers/amendments)
+- [XRPScan validator registry](https://xrpscan.com/validators) — server versions read 2026-12-03
 
 ### Standards
 
