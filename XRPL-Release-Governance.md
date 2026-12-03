@@ -163,7 +163,7 @@ Four changes. None renumbers a gate, because three case studies cite Gates 0–5
 
 **Legitimacy is procedural, not electoral.** Criteria published before the first release they apply to, applied equally to every publisher, decisions attributable. Whoever withholds, and however many, is exercising a protocol right if those three hold; if they do not, the same act is an oligarchy with a veto. Membership of the list can reasonably come to depend on it — the draft UNL application guide already asks for "active and correct participation" in governance, and *correct* is a definition, not a disposition.
 
-Which is why the baseline has to go to all thirty-five through the standards process rather than be written by the operators who feel most strongly. A standard adopted by a faction is a faction's standard, and the first question asked of it will be who agreed to it. Until an XLS is adopted, the commitment is version-pinned: operators apply a published draft, by version, and say so.
+Which is why the baseline has to go to all thirty-five through the idea stage of the standards process rather than be written by the operators who feel most strongly. A standard adopted by a faction is a faction's standard, and the first question asked of it will be who agreed to it. Until an XLS is adopted, the commitment is version-pinned: operators apply a published draft, by version, and say so.
 
 ## Proposal: Eight Gates for Amendments
 
