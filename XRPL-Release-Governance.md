@@ -153,6 +153,10 @@ Two practical conditions. Because a build's default vote can be yes, withholding
 
 **What it does not fix:** the gate concentrates the decision in the publisher, and nothing physically stops a release going out without its manifest. What changes is that the omission becomes public, dated and attributable. That is the ceiling of a gate in a system with no formal authority, and it should be stated rather than implied away. The veto is also symmetric: the same seven votes can block a legitimate fix, and nothing here distinguishes the two cases. A withholding commitment is only as good as the coalition's judgement.
 
+**A yes vote is an assurance claim.** The protocol has no separate quorum rule because the threshold supplies one: with 35 trusted validators, 29 must actively vote yes, so non-participation counts against. That is a near-unanimity requirement on the whole electorate rather than a majority of those voting. A yes cast without evidence is therefore not a neutral preference. It is a statement that the standard was met, made on behalf of everyone holding the asset, and it sets the standard against which the next release will be judged. Each one granted without a manifest lowers the operative bar, whatever the framework says, because the publisher learns what passes.
+
+**So the duty sits with the operator.** Insisting on robust evidence is not a request to the publisher and not a favour to the community: it is the only control in the chain the operator actually holds. The framework's job is to make that insistence cheap and specific — a manifest, with defined contents, published with the release — so that withholding turns on whether a document exists rather than on a judgement about a team.
+
 ## Proposal: Eight Gates for Amendments
 
 Eight checkpoints from specification to publication and beyond. Each gate defines what evidence must exist and which published practice it implements. The gates apply to **amendment code** (consensus-affecting changes). Non-amendment changes continue with the existing PR review process, except where Change Classification escalates them.
