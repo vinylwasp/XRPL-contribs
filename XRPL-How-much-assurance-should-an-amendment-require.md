@@ -8,15 +8,15 @@
 
 **Framing note (2026-12-02):** This document originally asked whether XRPL governance resembles the governance of a bank, an exchange or a central securities depository, and answered that it does not. That comparison is retained below and unchanged in substance, but the question it was serving was the wrong one. Whether a system is secure *enough* is a judgement the development process reaches by weighing threats, obligations and cost; it is not a verdict an outside party can deliver, and asking for one turns the argument into a dispute about whether the ledger is safe rather than about what its process produces. This version leads with the question the comparison was always fitted to answer. This version also shortens the document: the traditional model is described once, in prose; the enumeration of control functions appears once, in 3.1, instead of three times; and the sections that restated each other are merged.
 
-**Update (2026-12-03):** the chain from release to activation is now in the argument rather than assumed. Section 2.2 adds the release and upgrade step, because an amendment is carried in by an operator installing a build, and the protocol enforces that step even though no process governs it. Two claims are narrowed: "no security review" is now stated as no review *before a vote* — the bug bounty and the attackathons are real, and the finding that stopped Batch in September came from one — and the "six domains" reference is corrected to the eight gates the framework defines.
+**Update (2026-12-03):** the chain from release to activation is now in the argument rather than assumed. Section 2.2 establishes the release as the first gate, because an amendment is carried in by an operator installing a build; voting opens at the first install rather than at any quorum, and for amendments with a default yes vote the install *is* the vote. Two claims are narrowed: "no security review" is now stated as no review *before a vote* — the bug bounty and the attackathons are real, and the finding that stopped Batch in September came from one — and the "six domains" reference is corrected to the eight gates the framework defines.
 
 ---
 
 ## The Question
 
-An amendment is not a release, but it arrives in one. A release ships amendments switched off, and they do nothing until the network turns them on. So an operator faces two decisions, not one: whether to run the code, and then whether to vote for what is in it.
+An amendment is not a release, but it arrives in one. The release ships the code with the amendment switched off; the network turns it on later. That sequence is not really a choice the operator makes. To stay in consensus they must run a build the protocol will accept, and once an amendment is enabled a server without its code is *amendment blocked*: it cannot determine ledger validity, submit transactions or take part in consensus, whatever it voted. Declining the build is declining to be a validator.
 
-Both are gates, and the protocol enforces the first harder than the second. Once an amendment is enabled, a server running an earlier version without its code is *amendment blocked*: it cannot determine ledger validity, submit transactions or take part in consensus, whatever it voted. And nothing reaches more than 80% support, held for two weeks, unless the validators providing it are already running code that contains the amendment. The vote decides only what the code has already allowed.
+So the question is not whether to run the code. It is whether it is reasonable to ask operators to install production binaries that carry disabled consensus changes, with no assurance attached to them, and to leave that assurance to a vote that may already be gathering by the time they have installed it. The release is the last point at which evidence can reach the people who have to act on it.
 
 What every account inherits is the state change. Issuers, holders and integrators live under the new rules whether or not they upgraded and whether or not anyone asked them. The vote is revocable until it closes. The activation is not revocable at all.
 
@@ -32,11 +32,11 @@ Four parts of that question do the work.
 
 | Reader | What they take from it | When |
 |---|---|---|
-| **UNL operators and voting validators** — the addressee | Whether the change has been scrutinised enough to activate: threat model, adversarial test results, review record, unresolved concerns | Before the vote closes |
+| **UNL operators and voting validators** — the addressee | Whether the change has been scrutinised enough to install, and then to let activate: threat model, adversarial test results, review record, unresolved concerns | Before the release ships |
 | Issuers, holders and integrators | What changes under them, and what they can do about it. They cannot decline the change, only prepare for it, mitigate it, or exit | Before activation lands |
 | Supervisors, auditors and counterparties | Whether the process that produced the pack worked, tested after the fact | On request, while the change is live |
 
-**By when.** Evidence delivered after activation is a post-mortem, not assurance: the vote is the only moment at which it can still change the outcome.
+**By when.** Evidence delivered after activation is a post-mortem, not assurance. Evidence delivered after the release is nearly as late: by then the tally is open and, for amendments that vote yes by default, operators are casting votes with the install. The release is the last point at which the evidence can still change what gets installed.
 
 **Published, not private.** There is a version of this ask that costs nothing and is worth nothing: briefing validators privately, or letting the largest operators see what smaller ones do not. Confidence is not assurance. Private evidence cannot be compared across amendments, tested by anyone outside the room, or held to account once the relationship that produced it ends. The obligation is to publish, and to address the publication to the decider — which, here, means the operator running a trusted validator.
 
@@ -83,23 +83,29 @@ That is the standard an amendment is competing with.
 
 Development is open. Anyone can write an XLS specification, open a pull request against `XRPLF/rippled`, or review someone else's work. In practice the repository is maintained by a small team, mostly Ripple employees, and they hold merge authority.
 
-Activation is a different system. An amendment ships in a release switched off and does nothing until UNL operators vote for it. At more than 80% of trusted validators, held for two weeks, it activates. From that moment it is part of the protocol, and the only way to remove it is another amendment.
+Activation is a different system. An amendment ships in a release switched off, and does nothing until trusted validators' votes — often cast by default, at install — cross the threshold. At more than 80% of them, held for two weeks, it activates. From that moment it is part of the protocol, and the only way to remove it is another amendment.
 
 Only the second phase is decentralised. The first is an ordinary open-source repository with a concentrated maintainer group. Which is why the interesting question is not who writes the code, but what the people who switch it on are given.
 
-### 2.2 Upgrading is the first gate
+### 2.2 The release is the first gate
 
-An amendment reaches an operator inside a release. They take it as a source build, or as a package from Ripple's repositories, on their own schedule. Nothing about that step is gated: no notice beyond a release note, no evidence pack, no test requirement, no attestation, and no binary on the GitHub release page at all — 3.2.1, 3.3.0, 3.4.0 and 3.4.1 each carry zero assets (GitHub API, read 2026-12-03).
+An amendment reaches an operator inside a release. They take it as a source build, or as a package from Ripple's repositories, on their own schedule. Nothing in the current process gates that step: no notice beyond a release note, no evidence pack, no test requirement, no attestation, and no binary on the GitHub release page at all — 3.2.1, 3.3.0, 3.4.0 and 3.4.1 each carry zero assets (GitHub API, read 2026-12-03).
 
-The protocol enforces the consequence even where nothing enforces the process. A server without the code for an enabled amendment stops being a validator in any useful sense:
+**Voting starts at the first install, not at a quorum.** There is no install counter anywhere in the protocol. Votes travel with every validation message and are tallied on flag ledgers, every 256th ledger. A validator that installs a build containing the amendment can vote on its first validation after restart — the same day, before any of its peers have upgraded.
 
-> When an amendment is enabled, servers running earlier versions of `xrpld` without the amendment's source code no longer understand the rules of the network. Rather than guess and misinterpret ledger data, these servers become **amendment blocked** and can't: determine the validity of a ledger; submit or process transactions; participate in the consensus process; or vote on future amendments. ([xrpl.org](https://xrpl.org/docs/concepts/networks-and-servers/amendments))
+**And installing can be voting.** If the operator has not configured a vote, "the server uses a default vote defined by the source code", and that default "can change between software releases" ([xrpl.org](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). For bug-fix amendments it is yes. A validator that upgrades and decides nothing has voted, in the same action that put the code on the machine.
 
-The same page is explicit that "the voting configuration of an `xrpld` server has no impact on it becoming amendment blocked". A vote cannot save a server that did not upgrade. The upgrade is therefore the operative decision, and the vote confirms it.
+So the vote is not a moment at which validators sit down and consider what they have been given. It is a tally that opens the moment the first operator installs, and accumulates while everyone else is still reading the release notes. The only point at which evidence can still change what happens is the release itself.
 
-Operators take it, and quickly. On 2026-12-03 all 35 validators on the UNL were running 3.4.1. Of the 172 validators outside the UNL, 28 were already running a 3.5.0 release candidate or beta on a live network, against no published threat model or test record for what those builds contain, and 7 were on an older or unidentifiable version ([XRPScan](https://xrpscan.com/validators)).
+What the protocol does enforce is the consequence, and it enforces it harder than it enforces any vote:
 
-That is the fact worth sitting with. The cohort moves together, months before the vote closes, and it moves without evidence. What is missing from this step is not discipline. It is an artefact.
+> When an amendment is enabled, servers running earlier versions of `xrpld` without the amendment's source code no longer understand the rules of the network. Rather than guess and misinterpret ledger data, these servers become **amendment blocked** and can't: determine the validity of a ledger; submit or process transactions; participate in the consensus process; or vote on future amendments.
+
+The same page is explicit that "the voting configuration of an `xrpld` server has no impact on it becoming amendment blocked". A vote cannot save a server that did not upgrade.
+
+Operators move quickly, and together. On 2026-12-03 all 35 validators on the UNL were running 3.4.1. Of the 172 validators outside the UNL, 28 were already running a 3.5.0 release candidate or beta on a live network, against no published threat model or test record for what those builds contain, and 7 were on an older or unidentifiable version ([XRPScan](https://xrpscan.com/validators)).
+
+That is the fact worth sitting with. The cohort adopts months before the tally closes, and it adopts without evidence. What is missing from this step is not discipline. It is an artefact — and this is where it belongs, because it is the last step at which anyone can still decline.
 
 ### 2.3 Open by design, concentrated in practice
 
@@ -117,11 +123,11 @@ The gap between the design and the practice is worth seeing in one place.
 
 Concentration is not bad faith. Ripple has put by far the most engineering into the protocol, so it holds the pen. But it means the protocol inherits one team's habits. The self-merge, the closed review loop and the missing threat model in XLS-0056 were not protocol-level decisions. They were what that team did that quarter, and the protocol took them.
 
-### 2.4 The vote is the only evidence gate
+### 2.4 The vote is a tally, not a decision
 
 In a bank, operations acceptance comes last. By the time a change reaches it the code has been read by a peer, tested by a security team, run against an adversarial matrix, assessed by a change board, risk-rated, compliance-checked and approved for release. Operations is confirming that it can run something already validated.
 
-On the XRPL the validator vote is all of that at once. The operator is being asked to be code reviewer, security reviewer, risk manager, compliance officer, change manager and auditor, for every amendment, usually as one job among several.
+On the XRPL there is no equivalent moment. The vote is continuous: it opens when the first validator installs the build and closes by arithmetic, at more than 80% held for a fortnight. The operator is being asked to be code reviewer, security reviewer, risk manager, compliance officer, change manager and auditor for every amendment, usually as one job among several — and to be all of them in the interval between installing and the tally crossing, which may be days.
 
 Nobody can do that competently. Section 3 sets out what each of those functions produces in an institution that has them, and what exists here instead.
 
@@ -131,7 +137,7 @@ The mechanism does still work as a brake when something forces it. In September 
 
 A bank's control functions each get evidence shaped for their job. Security gets SAST output and penetration test reports. The change board gets impact assessments and rollback plans. Risk gets likelihood and impact.
 
-A validator gets the specification, the source code, and a release note that names the amendment. No threat model. No adversarial test results. No attestation. No risk assessment. No rollback plan. No operational guidance.
+A validator gets the specification, the source code, and a release note that names the amendment. That is the whole delivery: nothing further arrives at the vote, because there is no vote in the sense of a sitting. No threat model. No adversarial test results. No attestation. No risk assessment. No rollback plan. No operational guidance.
 
 XLS-0056 reached the voting stage one vote short of activation with no evidence answering any of the eight gates the framework now defines. The operators voting on it were voting on trust.
 
@@ -258,7 +264,7 @@ Four gaps do not close this way, and it is worth saying so plainly: no regulator
 
 The framework moves evidence production to the people who do the work. Gates 0 to 4 and gate 7 are the maintainer's, the reviewer's, the tester's and the release manager's job. Gate 5 packages the result. Gate 6 is the activation evidence. The validator reads the pack and judges whether the scrutiny was adequate, which is one job rather than eight.
 
-Before any of that there is a question operators answer every few months without being asked: **what am I running, and what is in it?** Four releases have shipped since 1 August — 3.2.1, 3.3.0, 3.4.0 and 3.4.1 — and none can be verified from the repository alone: zero assets each, packages from a registry. Refusing to run a build that carries an amendment without a threat model is the same rule as the questions below, applied one step earlier. The framework already has a gate for it — Gate 7, release integrity — and it is the only gate in the proposal addressed to this step.
+Before any of that there is a question operators answer every few months without being asked: **what am I running, and what is in it?** Four releases have shipped since 1 August — 3.2.1, 3.3.0, 3.4.0 and 3.4.1 — and none can be verified from the repository alone: zero assets each, packages from a registry. The only lever an operator has is delay — installing later than the herd, and no later than the activation date — and that lever is exactly as strong as the evidence available at the release. The framework already has a gate for it, Gate 7, release integrity, and it is the only gate in the proposal addressed to this step.
 
 Then the vote itself. Nine questions do most of it.
 

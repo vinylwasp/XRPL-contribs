@@ -78,7 +78,7 @@ One correction to the previous version: CONTRIBUTING.md already requires approva
 
 XRPL amendments are unique in software:
 
-1. **Irreversible.** Once 80% of validators vote YES for two consecutive weeks, the amendment activates permanently. There is no rollback. The only remedy is a new amendment that undoes the change (requiring another 80% vote).
+1. **Irreversible.** Once more than 80% of *trusted* validators have supported it for two consecutive weeks, the amendment activates permanently. Only votes from validators a server trusts are counted, and a validator can vote from the first ledger after it installs the build. There is no rollback. The only remedy is a new amendment that undoes the change (requiring another 80% vote).
 
 2. **Decentralised activation.** No single entity controls activation. Each validator operator makes a sovereign voting decision. This framework cannot mandate validator behaviour; it can only ensure they have the evidence to make informed decisions.
 

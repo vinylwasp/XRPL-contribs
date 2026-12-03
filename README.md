@@ -23,7 +23,7 @@ Everything below is derived from public artefacts — pull requests, release not
 | [XRPL Protocol: STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md) | What are the threats, who mounts them, and where do the chains form? | 5.0k | Mar 2026 |
 | [XRPL Supply Chain Security Analysis](XRPL-Supply-Chain-Security-Analysis.md) | What are the four supply chains into a validator, and what has already gone wrong in them? | 2.8k | Mar 2026 |
 | [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — v3.2 | What evidence should exist before a validator is asked to vote, gate by gate? | 10.4k | Dec 2026 |
-| [How Much Assurance Should an Amendment Require?](XRPL-How-much-assurance-should-an-amendment-require.md) | What must an amendment prove before it activates, and what does a bank's release process produce that this one does not? | 5.4k | Dec 2026 |
+| [How Much Assurance Should an Amendment Require?](XRPL-How-much-assurance-should-an-amendment-require.md) | What must an amendment prove before it activates, and what does a bank's release process produce that this one does not? | 5.8k | Dec 2026 |
 
 About 42,000 words in total. No document assumes you have read another, but three of them build on each other, and the reading paths below say which.
 
@@ -53,7 +53,7 @@ The XRP Ledger has earned its place in the financial system through technical in
 | Jun 2026 | Batch case study, written after the February disclosure. |
 | Dec 2026 | Three events separated from one: merge, build and activation. Gate 7 added for release integrity; Gate 2 re-based on the measured review record. |
 | Dec 2026 | Vault and lending case studies, after the 1 December withdrawal. Derivation direction added as a failure mode, with V10–V12 and Recommendations 8 and 9. |
-| Dec 2026 | Release and adoption added to the assurance question: an amendment arrives inside a build, and the protocol enforces the upgrade even though no process governs it. The security-review claim narrowed to "before a vote". |
+| Dec 2026 | Release established as the first gate: voting opens at the first install rather than at any quorum, and a default yes vote means the install is the vote. The security-review claim narrowed to "before a vote". |
 
 ## Using these documents
 
