@@ -22,7 +22,7 @@ Everything below is derived from public artefacts — pull requests, release not
 | [How Much Is at Stake on the XRP Ledger?](XRPL-How-much-is-at-stake.md) | What is on the ledger, and what does that require of the institutions using it? | 4.6k | Mar 2026 |
 | [XRPL Protocol: STRIDE Threat Model](XRPL-STRIDE-Threat-Model.md) | What are the threats, who mounts them, and where do the chains form? | 5.0k | Mar 2026 |
 | [XRPL Supply Chain Security Analysis](XRPL-Supply-Chain-Security-Analysis.md) | What are the four supply chains into a validator, and what has already gone wrong in them? | 2.8k | Mar 2026 |
-| [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — v3.2 | What evidence should exist before a validator is asked to vote, gate by gate? | 10.4k | Dec 2026 |
+| [XRPL Amendment Security Governance](XRPL-Release-Governance.md) — v4.0 | What must a release carry before operators install it, gate by gate? | 11k | Dec 2026 |
 | [How Much Assurance Should an Amendment Require?](XRPL-How-much-assurance-should-an-amendment-require.md) | What must an amendment prove before it activates, and what does a bank's release process produce that this one does not? | 5.8k | Dec 2026 |
 
 About 42,000 words in total. No document assumes you have read another, but three of them build on each other, and the reading paths below say which.
@@ -61,7 +61,7 @@ Released under [CC0 1.0](LICENSE): public domain, no permission needed to quote,
 
 If you need a citation:
 
-> Lethaby, C. (2026). *XRPL Amendment Security Governance*, v3.2. GitHub: vinylwasp/XRPL-contribs.
+> Lethaby, C. (2026). *XRPL Amendment Security Governance*, v4.0. GitHub: vinylwasp/XRPL-contribs.
 
 Corrections are the most useful thing you can send. A pull request, an issue, or a message with the artefact I missed — all three work, and the record of what changed is kept in each document.
 
