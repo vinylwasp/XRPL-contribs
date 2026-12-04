@@ -144,7 +144,7 @@ flowchart TD
   N --> B["Support stays at or below 28/35<br/>amendment does not activate"]
 ```
 
-**A yes is a change advisory decision, not a vote of confidence.** A change advisory board, in the IT service-management sense, does not redo the work: it checks the pack against entry criteria published in advance, and records its acceptance of residual risk. Two tests — conformance against a published list, and willingness to carry what remains. Where no pack exists, confidence in the team is the only thing a yes can mean, which is what most votes mean today.
+**A yes attests conformance, it does not endorse the author.** The validator does not redo the work. It checks the pack against criteria published in advance, and records that it is willing to carry what the pack leaves unresolved. Two tests follow: does the pack conform to a published list, and am I willing to carry what remains. Where no pack exists, confidence in the team is the only thing a yes can mean, which is what most votes mean today.
 
 **The duty is owed by all thirty-five**, not by the ones who feel strongly. Five obligations, none needing anyone's consent:
 
