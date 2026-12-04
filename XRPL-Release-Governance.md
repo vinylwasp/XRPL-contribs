@@ -7,7 +7,7 @@ The XRP Ledger has one control gate between an amendment being written and that 
 
 Secure development assurance here means what a process produced, not the artefacts alone: a threat model nobody tested against is a document, not assurance. It covers how an amendment is specified, reviewed, tested, built and shipped. It does not cover running the network, and makes no claim about operations, infrastructure or recovery.
 
-This proposes moving the control to where it can be exercised: the public release. No change to the protocol, no new authority, and it can be adopted by the people who already hold the votes.
+This proposes moving the control to where it can be exercised: the public release. It needs no amendment, no change to `xrpld`, and no new authority, so it can be adopted by the people who already hold the votes.
 
 ---
 
@@ -121,7 +121,7 @@ A tier says how far a fault in the amendment could spread if it is wrong, not ho
 
 ## 7. How it is enforced
 
-No change to the protocol, no accreditation body, no new signer. The manifest is published by whoever ships the build and judged by the trusted validators on each operator's UNL, one account at a time. What gives that force is arithmetic.
+No amendment, no change to `xrpld`, no accreditation body, no new signer. The manifest is published by whoever ships the build and judged by the trusted validators on each operator's UNL, one account at a time. What gives that force is arithmetic.
 
 ```
   trusted set: 35 validators        activation needs  >80%  =  29 yes
