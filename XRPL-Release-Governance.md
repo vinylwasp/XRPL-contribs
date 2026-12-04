@@ -3,7 +3,7 @@
 **A proposal for gating XRPL amendments at publication**
 Chris Lethaby (Vinylwasp), with Hermes + DeepSeek 4.1 Flash 1017 · 2026-12-03
 
-The XRP Ledger has one control between an amendment being written and that amendment becoming law: a validator vote. Everything a regulated institution would call assurance — evidence that a threat model was written and then attacked, that tests tried to break the change, that someone independent read it, that a named person accepted what could not be fixed — is optional, unpublished, or absent.
+The XRP Ledger has one control between an amendment being written and that amendment becoming law: a validator vote. Everything a regulated institution would call assurance — evidence that a threat model was written and then attacked, that tests tried to break the amendment, that someone independent read it, that a named person accepted what could not be fixed — is optional, unpublished, or absent.
 
 Assurance here means what a process produced, not the artefacts alone: a threat model nobody tested against is a document, not assurance.
 
@@ -99,7 +99,7 @@ Each gate names evidence that must exist; the manifest assembles them. The numbe
 
 The process already asks for most of the specification side: a mandatory `Security Considerations` section, a `Test Plan`, invariants per ledger entry, freeze and pseudo-account rules ([XLS-0001](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md)). What it does not ask for is a standard of sufficiency, a named adversary, a test that tries to break the amendment, or anything at all at the point of shipping. The gap is not documentation, it is the last mile.
 
-**One ordering rule applies across amendments, because they depend on each other.** A fix is an amendment like any other. Where a fix changes how an existing amendment behaves, that amendment cannot begin its countdown until the fix has merged and been voted through. The lending fixes (`fixCleanup3_1_3` to `fixCleanup3_4_0`, patch documents under [XLS-66](XLS-0066-secure-dev.md)) shipped in releases 3.1.3 through 3.4.0 while `LendingProtocolV1_1`, which they repair, had not activated.
+**One ordering rule applies across amendments, because they depend on each other.** A fix is an amendment like any other. Where a fix changes how an existing amendment behaves, that amendment cannot begin its countdown until the fix has merged and been voted through. The lending fixes (`fixCleanup3_1_3` to `fixCleanup3_4_0`, patch documents under [XLS-0066](XLS-0066-secure-dev.md)) shipped in releases 3.1.3 through 3.4.0 while `LendingProtocolV1_1`, which they repair, had not activated.
 
 ---
 
@@ -113,7 +113,7 @@ A tier says how far a fault in the amendment could spread if it is wrong, not ho
 | **P2** | protocol fields, serialisation, ledger state, security-affecting fix amendments | + threat model, adversarial results, testnet summary, waivers |
 | **P3** | consensus, cryptography, signing, activation | + independent review attestation, residual risk accepted by name, provenance |
 
-**Declared by the publisher, challenged by anyone.** The tier is stated in the manifest and the release note. Any trusted validator may demand a higher one for a named amendment, on the record; if it is not met, they withhold. No body decides this, and no roster records who may ask.
+**Declared by the publisher, challenged by any operator.** The tier is stated in the manifest and the release note. Any trusted validator may demand a higher one for a named amendment, on the record; if it is not met, they withhold. No body decides this, and no roster records who may ask.
 
 **A partial tier is a waiver, not a variation** — owner, expiry, public.
 
