@@ -17,7 +17,7 @@ This proposes moving the control to where it can be exercised: the public releas
 
 **[Lending](XLS-0066-secure-dev.md), December 2026.** Two audits, a diff re-audit, a $200,000 attackathon with 131 researchers and 94 findings, an AI red team, fuzzing, community testing, and a Lean 4 verification programme. The final round found defects in November, after both [Single Asset Vault](XLS-0065-secure-dev.md) and Lending Protocol had entered their activation countdown. Votes were withdrawn on 1 December, voiding activation dates of 9 and 11 December.
 
-The first had no assurance process. The second had nearly all of one and still failed to provide adequate assurance in time to inform the vote. The last defects arrived in November, after the countdown had started, and the only remedy left was to withdraw the votes. An ambulance at the bottom of the cliff prevents nothing. Neither failure needed more effort; both needed a published condition on shipping.
+The first had no assurance process. The second had nearly all of one and still failed to provide adequate assurance in time to inform the vote. The last defects arrived in November, after the countdown had started, and the only remedy left was to withdraw the votes. Neither failure needed more effort. Both needed a published condition on shipping.
 
 ---
 
