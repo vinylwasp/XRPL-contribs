@@ -97,7 +97,7 @@ Each gate names evidence that must exist; the manifest assembles them. The numbe
 | 6 | Post-activation monitoring and reversal plan | Operator, publisher | SSDF RV.1–2 |
 | 7 | Issuance: two-person, protected tag, provenance | Release role | SSDF PS.2; SLSA v1.2 |
 
-The process already asks for most of the specification side: a mandatory `Security Considerations` section, a `Test Plan`, invariants per ledger entry, freeze and pseudo-account rules ([XLS-0001](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md)). What it does not ask for is a standard of sufficiency, a named adversary, a test that tries to break the amendment, or anything at all at the point of shipping. The gap is not documentation. It is the last mile.
+The process already asks for most of the specification side: a mandatory `Security Considerations` section, a `Test Plan`, invariants per ledger entry, freeze and pseudo-account rules ([XLS-0001](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md)). What it does not ask for is a standard of sufficiency, a named adversary, a test that tries to break the amendment, or anything at all at the point of shipping. The gap is not documentation, it is the last mile.
 
 One ordering rule spans amendments, because they form a graph: while a patch that changes a parent's behaviour is unmerged or unvoted, the parent cannot hold or enter a countdown. The lending fixes activated while the amendments they fix never did.
 
