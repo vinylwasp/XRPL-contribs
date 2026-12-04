@@ -103,11 +103,11 @@ The process already asks for most of the specification side: a mandatory `Securi
 
 ---
 
-## 6. Three tiers
+## 6. Three tiers, by blast radius
 
-There is one ledger and one risk. Every participant settles in the same place, so an insurer's policyholder is a bank's counterparty. The tier therefore follows the amendment, not the reader: no sector gradient, no operator-specific variant.
+A tier says how far a fault in the amendment could spread if it is wrong, not how much work went into it. The classification follows the code surface the amendment touches, because that is what can be read before activation: a serialisation fault can corrupt ledger state, a consensus fault can split the network, a field-validation fault can reject payments. So the tiering follows the amendment, not the reader. There is one ledger and one risk: every participant settles in the same place, and an insurer's policyholder is a bank's counterparty. No sector gradient, no operator-specific variant.
 
-| Tier | Applies to | Manifest adds |
+| Tier | Amendments touching | Manifest adds |
 |---|---|---|
 | **P1** | every release | conformance statement, signatories, known defects, rollback position |
 | **P2** | protocol fields, serialisation, ledger state, security-affecting fix amendments | + threat model, adversarial results, testnet summary, waivers |
