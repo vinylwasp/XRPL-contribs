@@ -13,9 +13,9 @@ This proposes moving the control to where it can be exercised: the public releas
 
 ## 1. What went wrong
 
-**Batch, February 2026.** A critical authentication bypass sat one validator's vote short of activation: `return tesSUCCESS` where the loop needed `continue`, CWE-305, eight months in the codebase, past two pull requests and devnet testing. No threat model existed, no adversarial test covered it, no reviewer was tasked with security. An external researcher found it during the 14-day voting window.
+**[Batch](XLS-0056-secure-dev.md), February 2026.** A critical authentication bypass sat one validator's vote short of activation: `return tesSUCCESS` where the loop needed `continue`, CWE-305, eight months in the codebase, past two pull requests and devnet testing. No threat model existed, no adversarial test covered it, no reviewer was tasked with security. An external researcher found it during the 14-day voting window.
 
-**Lending, December 2026.** Two audits, a diff re-audit, a $200,000 attackathon with 131 researchers and 94 findings, an AI red team, fuzzing, community testing, and a Lean 4 verification programme. The final round found defects in November, after both amendments had entered their activation countdown. Votes were withdrawn on 1 December, voiding activation dates of 9 and 11 December.
+**[Lending](XLS-0066-secure-dev.md), December 2026.** Two audits, a diff re-audit, a $200,000 attackathon with 131 researchers and 94 findings, an AI red team, fuzzing, community testing, and a Lean 4 verification programme. The final round found defects in November, after both amendments had entered their activation countdown. Votes were withdrawn on 1 December, voiding activation dates of 9 and 11 December.
 
 The first had no assurance process. The second had nearly all of one and still could not govern, because nothing said what evidence a validator was entitled to see, or when. Neither failure needed more effort. Both needed a published condition on shipping.
 
