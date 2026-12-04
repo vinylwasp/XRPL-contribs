@@ -99,7 +99,7 @@ Each gate names evidence that must exist; the manifest assembles them. The numbe
 
 The process already asks for most of the specification side: a mandatory `Security Considerations` section, a `Test Plan`, invariants per ledger entry, freeze and pseudo-account rules ([XLS-0001](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md)). What it does not ask for is a standard of sufficiency, a named adversary, a test that tries to break the amendment, or anything at all at the point of shipping. The gap is not documentation, it is the last mile.
 
-**One ordering rule applies across amendments, because they depend on each other.** A fix is an amendment like any other. Where a fix changes how an existing amendment behaves, that amendment cannot begin its countdown until the fix has merged and been voted through. The lending fixes activated; the amendments they repair did not.
+**One ordering rule applies across amendments, because they depend on each other.** A fix is an amendment like any other. Where a fix changes how an existing amendment behaves, that amendment cannot begin its countdown until the fix has merged and been voted through. The lending fixes (`fixCleanup3_1_3` to `fixCleanup3_4_0`, patch documents under [XLS-66](XLS-0066-secure-dev.md)) shipped in releases 3.1.3 through 3.4.0 while `LendingProtocolV1_1`, which they repair, had not activated.
 
 ---
 
