@@ -34,9 +34,9 @@ flowchart LR
   M -->|"no gate"| B -->|"no gate"| P -->|"no gate"| I -->|"no gate"| V -->|"&gt;80% held 14 days"| A
 ```
 
-**There is no moment at which validators decide.** Votes are attached to validation messages and counted every 256th ledger — a flag ledger ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). Nothing convenes; the count accrues ledger by ledger from whatever validators are saying. That is what "a tally, not a sitting" means.
+**The tally sits downstream of stages 3 and 4.** An amendment cannot be voted on at all until two things happen in order: a publisher releases a build containing it (stage 3), and each validator operator installs that build (stage 4). From then on that server attaches its vote to every validation message it sends, and the votes are read every 256th ledger — a flag ledger ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). Nothing convenes. The count accrues ledger by ledger from whichever operators have upgraded, and from what each one's configuration says. Hence "a tally, not a sitting".
 
-**A validator can vote immediately.** On the first ledger it validates after installing the `xrpld` build that contains the amendment, its vote counts. There is no waiting period for other operators to upgrade, no quorum of installs, and no review window.
+**Each operator votes on their own clock.** A validator's vote counts on the first ledger it validates after installing the build that contains the amendment. There is no waiting period for other operators to upgrade, no quorum of installs, and no review window: an operator who installs on the day of publication is voting that day.
 
 **And installing can cast the vote.** If the operator of a trusted validator has not set a vote for that amendment, the server applies the build's built-in default, which is `yes` for bug-fix amendments and can change between releases ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). The install registers a yes on that operator's behalf, without anyone deciding anything.
 
