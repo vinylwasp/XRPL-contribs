@@ -154,7 +154,7 @@ flowchart TD
 - Keep an exception route for security fixes, agreed in advance.
 - Report the omission: a release without a manifest is a public finding with a date.
 
-**Legitimacy is procedural, not electoral.** Criteria published before the first release they apply to, applied equally to every publisher, decisions attributable. Whoever withholds is exercising a protocol right if those three hold; if they do not, the same act is an oligarchy with a veto.
+**Legitimacy comes from the procedure, not the headcount.** Three conditions do the work: the criteria are published before the release they apply to, they apply to every publisher equally, and each decision records its reason. With all three, a validator withholding its vote is exercising a right the protocol already gives it. Without them, the same act is a small group holding an arbitrary veto.
 
 ---
 
