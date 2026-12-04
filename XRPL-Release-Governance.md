@@ -3,7 +3,7 @@
 **A proposal for gating XRPL amendments at publication**
 Chris Lethaby (Vinylwasp), with Hermes + DeepSeek 4.1 Flash 1017 · 2026-12-03
 
-The XRP Ledger has one control between an amendment being written and that amendment becoming law: a validator vote. Everything a regulated institution would call assurance — evidence that a threat model was written and then attacked, that tests tried to break the amendment, that someone independent read it, that a named person accepted what could not be fixed — is optional, unpublished, or absent.
+The XRP Ledger has one control gate between an amendment being written and that amendment becoming law: a validator vote. Everything a regulated institution would call assurance — evidence that a threat model was written and then attacked, that tests tried to break the amendment, that someone independent read it, that a named person accepted what could not be fixed — is optional, unpublished, or absent.
 
 Assurance here means what a process produced, not the artefacts alone: a threat model nobody tested against is a document, not assurance.
 
