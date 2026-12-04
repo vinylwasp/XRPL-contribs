@@ -158,7 +158,7 @@ flowchart TD
 
 ---
 
-## 8. What this does not fix
+## 8. What this proposal does not fix
 
 - **It concentrates the decision in the publisher.** Nothing physically stops a release going out without its manifest; what changes is that the omission is public, dated and attributable.
 - **It does not make anyone read.** It makes the evidence available and the omission visible.
