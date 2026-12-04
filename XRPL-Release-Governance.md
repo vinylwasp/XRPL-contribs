@@ -160,7 +160,7 @@ flowchart TD
 
 ## 8. What this proposal does not fix
 
-- **The publisher decides what the manifest contains, and a validator can only judge what is there.** Nothing compels a release to carry one. What changes is that skipping it becomes a public, dated, attributable act rather than an invisible one.
+- **It concentrates the decision on the publisher.** Only the publisher can produce the manifest, and a validator can only judge what appears in it. Nothing compels a release to carry one; what changes is that skipping it becomes a public, dated, attributable act rather than an invisible one.
 - **It does not make anyone read.** It makes the evidence available and the omission visible.
 - **The veto is symmetric.** The same arithmetic blocks a legitimate fix, which is what the exception route is for.
 - **It does not cover the UNL.** Whose votes count is decided by list publication, outside this framework.
