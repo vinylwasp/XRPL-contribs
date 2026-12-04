@@ -146,7 +146,7 @@ flowchart TD
 
 **A yes attests conformance, it does not endorse the author.** The validator does not redo the work. It checks the pack against criteria published in advance, and records that it is willing to carry what the pack leaves unresolved. Two tests follow: does the pack conform to a published list, and am I willing to carry what remains. Where no pack exists, confidence in the team is the only thing a yes can mean, which is what most votes mean today.
 
-**The duty is owed by all thirty-five**, not by the ones who feel strongly. Five obligations, none needing anyone's consent:
+**The duty is owed by all thirty-five: check the evidence before voting yes.** It is owed to everyone who holds or settles on the ledger, not to the publisher, because each validator's yes counts towards activation for the whole network. A yes given without checking is not a private choice; it moves every operator closer to a rule nobody examined. Five obligations, none needing anyone's consent:
 
 - Vote on the manifest, not the publisher.
 - Record the basis: version, digest, date, in public.
