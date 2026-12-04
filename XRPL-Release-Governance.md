@@ -38,7 +38,7 @@ flowchart LR
 
 **Each operator votes on their own clock.** A validator's vote counts on the first ledger it validates after installing the build that contains the amendment. There is no waiting period for other operators to upgrade, no quorum of installs, and no review window: an operator who installs on the day of publication is voting that day.
 
-**And installing can cast the vote.** If the operator of a trusted validator has not set a vote for that amendment, the server applies the build's built-in default, which is `yes` for bug-fix amendments and can change between releases ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). The install registers a yes on that operator's behalf, without anyone deciding anything.
+**And installing can cast the vote.** If the operator of a trusted validator has not set a vote for that amendment, the server applies the build's built-in default, which is `yes` for bug-fix amendments and can change between releases ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)), so the install registers a `yes` on that operator's behalf, without anyone deciding anything.
 
 **The release is where the code reaches operators.** Activation is when the rule binds every account. Publication is earlier and narrower: the build becomes downloadable, and each operator chooses when to apply it. Four releases have shipped since 1 August — 3.2.1, 3.3.0, 3.4.0, 3.4.1 — and none carries a binary or an attestation on its GitHub release page: zero assets each. The build arrives as a precompiled package for Ubuntu or RHEL, a container image, or a source build ([installation](https://xrpl.org/docs/infrastructure/installation)).
 
