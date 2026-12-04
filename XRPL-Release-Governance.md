@@ -42,7 +42,7 @@ flowchart LR
 
 **The release (stage 3) is where the code reaches operators.** Activation (stage 6) is when the rule binds every account. Publication is earlier and narrower: at stage 3 the build becomes downloadable, and at stage 4 each operator chooses when to apply it. Four releases have shipped since 1 August — 3.2.1, 3.3.0, 3.4.0, 3.4.1 — and none carries a binary or an attestation on its GitHub release page: zero assets each. The build arrives as a precompiled package for Ubuntu or RHEL, a container image, or a source build ([installation](https://xrpl.org/docs/infrastructure/installation)).
 
-**The operator's choice is timing, not participation.** Once an amendment activates, a server without the code for that amendment is amendment blocked: it cannot validate ledgers, submit transactions, or vote on later amendments. The operator cannot decline the amendment and remain a validator — only decline to install it yet.
+**The operator's choice is timing, not participation.** Once an amendment activates, a server without the code for that amendment is amendment blocked: it cannot validate ledgers, submit transactions, or vote on later amendments. The operator cannot refuse the amendment and stay a validator. All that can be refused is installing it for now, because every later release carries that code too.
 
 ---
 
