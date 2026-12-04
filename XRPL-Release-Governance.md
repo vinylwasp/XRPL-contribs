@@ -169,11 +169,11 @@ flowchart TD
 
 ## 9. How it gets adopted
 
-**Step 1. A P1 assurance manifest against the next release.** No one's permission needed: publish conformance, signatories, known defects and rollback position, and ask operators to assert against it. This is the "clear adoption" that XLS-0001 requires of an Ecosystem XLS before `Final`.
+**Step 1. Produce a P1 manifest for the next release.** No one's permission needed: publish conformance, signatories, known defects and rollback position, and ask operators to assert against it. This is the "clear adoption" that XLS-0001 requires of an Ecosystem XLS before `Final`.
 
-**Step 2. Propose and adopt an Ecosystem XLS for the tiers.** One document, three profiles, taken to the idea stage so all thirty-five can shape it. Until adopted, operators apply a published draft by version and say so, which is what makes withholding legitimate in the interim.
+**Step 2. Propose and adopt an Ecosystem XLS covering the three tiers.** One document, three profiles, taken to the idea stage so all thirty-five can shape it. Until adopted, operators apply a published draft by version and say so, which is what makes withholding legitimate in the interim.
 
-**Step 3. P2 assurance manifests as the default for consensus amendments.** The argument is then one amendment at a time, against an agreed scale, in public.
+**Step 3. Make P2 manifests the default for consensus amendments.** The argument is then one amendment at a time, against an agreed scale, in public.
 
 Where an adopted XLS differs from this document, the XLS governs. This argues for a standard; it does not outrank one.
 
