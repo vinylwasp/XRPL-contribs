@@ -105,7 +105,7 @@ The process already asks for most of the specification side: a mandatory `Securi
 
 ## 6. Three tiers
 
-The ledger is one system carrying one aggregate risk: an insurer's policyholder is a bank's counterparty, and both settle on the same ledger. The tier therefore follows the amendment, not the reader. There is no sector gradient and no operator-specific variant.
+There is one ledger and one risk. Every participant settles in the same place, so an insurer's policyholder is a bank's counterparty. The tier therefore follows the amendment, not the reader: no sector gradient, no operator-specific variant.
 
 | Tier | Applies to | Manifest adds |
 |---|---|---|
