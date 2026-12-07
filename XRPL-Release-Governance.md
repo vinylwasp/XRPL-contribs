@@ -1,23 +1,23 @@
 # Assurance Before Activation
 
-**A proposal for gating XRPL changes at publication**
+**A proposal for gating XRPL amendments at publication**
 Chris Lethaby (Vinylwasp), with Hermes + DeepSeek 4.1 Flash 1017 · 2026-12-03
 
-The XRP Ledger has one control between a change being written and a change becoming law: a validator vote. Everything a regulated institution would call assurance — evidence that a threat model was written and then attacked, that tests tried to break the change, that someone independent read it, that a named person accepted what could not be fixed — is optional, unpublished, or absent.
+The XRP Ledger has one control gate between an amendment being written and that amendment becoming law: a validator vote. Everything a regulated institution would call secure development assurance — evidence that a threat model was written and then attacked with adversarial tests, that someone independent read the code, that a named person accepted what could not be fixed — is optional, unpublished, or absent.
 
-Assurance here means what a process produced, not the artefacts alone: a threat model nobody tested against is a document, not assurance.
+Secure development assurance here means what a process produced, not the artefacts alone: a threat model nobody tested against is a document, not assurance. It covers how an amendment is specified, reviewed, tested, built and shipped. It does not cover running the network, and makes no claim about operations, infrastructure or recovery.
 
-This proposes moving the control to where it can be exercised: the public release. No protocol change, no new authority, and it can be adopted by the people who already hold the votes.
+This proposes moving the control to where it can be exercised: the public release. It needs no amendment, no change to `xrpld`, and no new authority, so it can be adopted by the people who already hold the votes.
 
 ---
 
 ## 1. What went wrong
 
-**Batch, February 2026.** A critical authentication bypass sat one validator's vote short of activation: `return tesSUCCESS` where the loop needed `continue`, CWE-305, eight months in the codebase, past two pull requests and devnet testing. No threat model existed, no adversarial test covered it, no reviewer was tasked with security. An external researcher found it during the 14-day voting window.
+**[Batch](XLS-0056-secure-dev.md), February 2026.** A critical authentication bypass sat one validator's vote short of activation: `return tesSUCCESS` where the loop needed `continue`, CWE-305, eight months in the codebase, past two pull requests and devnet testing. No threat model existed, no adversarial test covered it, no reviewer was tasked with security. An external researcher found it during the 14-day voting window.
 
-**Lending, December 2026.** Two audits, a diff re-audit, a $200,000 attackathon with 131 researchers and 94 findings, an AI red team, fuzzing, community testing, and a Lean 4 verification programme. The final round found defects in November, after both amendments had entered their activation countdown. Votes were withdrawn on 1 December, voiding activation dates of 9 and 11 December.
+**[Lending](XLS-0066-secure-dev.md), December 2026.** Two audits, a diff re-audit, a $200,000 attackathon with 131 researchers and 94 findings, an AI red team, fuzzing, community testing, and a Lean 4 verification programme. The final round found defects in November, after both [Single Asset Vault](XLS-0065-secure-dev.md) and Lending Protocol had entered their activation countdown. Votes were withdrawn on 1 December, voiding activation dates of 9 and 11 December.
 
-The first had no assurance process. The second had nearly all of one and still could not govern, because nothing said what evidence a validator was entitled to see, or when. Neither failure needed more effort. Both needed a published condition on shipping.
+The first had no assurance process. The second had nearly all of one and still failed to provide adequate assurance in time to inform the vote. The last defects arrived in November, after the countdown had started, and the only remedy left was to withdraw the votes. Neither failure needed more effort. Both needed a published condition on shipping: a fixed point in the release cadence, at which a gate is passed or not.
 
 ---
 
@@ -34,15 +34,15 @@ flowchart LR
   M -->|"no gate"| B -->|"no gate"| P -->|"no gate"| I -->|"no gate"| V -->|"&gt;80% held 14 days"| A
 ```
 
-**There is no moment at which validators decide.** Votes are attached to validation messages and counted every 256th ledger — a flag ledger ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). Nothing convenes; the count accrues ledger by ledger from whatever validators are saying. That is what "a tally, not a sitting" means.
+**The vote tally sits downstream of stages 3 and 4.** An amendment cannot be voted on at all until two things happen in order: a publisher releases a build containing it (stage 3), and each validator operator installs that build (stage 4). From then on that server attaches its vote to every validation message it sends, and the votes are read every 256th ledger — a flag ledger ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). Unlike the centralised release management most financial institutions run, there is no release board, no change window, no chair and no called vote. No one opens or closes the ballot: the count accrues ledger by ledger from whichever operators have upgraded, and from what each one's configuration says.
 
-**A validator can vote immediately.** On the first ledger it validates after installing the `xrpld` build that contains the amendment, its vote counts. There is no waiting period for other operators to upgrade, no quorum of installs, and no review window.
+**Each operator votes on their own clock.** A validator's vote counts on the first ledger it validates after installing the build that contains the amendment. There is no waiting period for other operators to upgrade, no quorum of installs, and no review window: an operator who installs on the day of publication is voting that day.
 
-**And installing can cast the vote.** If the operator of a trusted validator has not set a vote for that amendment, the server applies the build's built-in default, which is `yes` for bug-fix amendments and can change between releases ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)). The install registers a yes on that operator's behalf, without anyone deciding anything.
+**Installing alone can cast the vote.** If the operator of a trusted validator has not set a vote for that amendment, the server applies the build's built-in default, which is `yes` for bug-fix amendments and can change between releases ([amendments](https://xrpl.org/docs/concepts/networks-and-servers/amendments)), so the install registers a `yes` on that operator's behalf, without anyone deciding anything.
 
-**The release is where the code reaches operators.** Activation is when the rule binds every account. Publication is earlier and narrower: the build becomes downloadable, and each operator chooses when to apply it. Four releases have shipped since 1 August — 3.2.1, 3.3.0, 3.4.0, 3.4.1 — and none carries a binary or an attestation on its GitHub release page: zero assets each. The build arrives as a precompiled package for Ubuntu or RHEL, a container image, or a source build ([installation](https://xrpl.org/docs/infrastructure/installation)).
+**The release (stage 3) is where the code reaches operators.** Activation (stage 6) is when the rule binds every account. Publication is earlier and narrower: at stage 3 the build becomes downloadable, and at stage 4 each operator chooses when to apply it. Four releases have shipped since 1 August — 3.2.1, 3.3.0, 3.4.0, 3.4.1 — and none carries a binary or an attestation on its GitHub release page: zero assets each. The build arrives as a precompiled package for Ubuntu or RHEL, a container image, or a source build ([installation](https://xrpl.org/docs/infrastructure/installation)).
 
-**The operator's choice is timing, not participation.** Once an amendment activates, a server without the code for that amendment is amendment blocked: it cannot validate ledgers, submit transactions, or vote on later amendments. The operator cannot decline the change and remain a validator — only decline to install it yet.
+**The operator's choice is timing, not participation.** Once an amendment activates, a server without the code for that amendment is amendment blocked: it cannot validate ledgers, submit transactions, or vote on later amendments. The operator cannot refuse the amendment and stay a validator. All that can be refused is installing it for now, because every later release carries that code too.
 
 ---
 
@@ -56,7 +56,7 @@ flowchart LR
 | Binary outcome | no — reversible until it closes | yes | **yes** |
 | What the operator acts on | no | no | **yes** |
 
-The build cannot be the gate because nobody outside the publisher can see it. Build provenance proves an artefact came from a commit through a builder; it does not prove a threat model exists, or that anyone independent read the change. Fixing the build makes it trustworthy, not informative.
+The build cannot be the gate because nobody outside the publisher can see it. Build provenance proves an artefact came from a commit through a builder; it does not prove a threat model exists, or that anyone independent read the amendment. Fixing the build makes it trustworthy, not informative.
 
 Publication is the only event that is public, dated, attributable and binary — and the last at which evidence can still change what gets installed.
 
@@ -97,23 +97,23 @@ Each gate names evidence that must exist; the manifest assembles them. The numbe
 | 6 | Post-activation monitoring and reversal plan | Operator, publisher | SSDF RV.1–2 |
 | 7 | Issuance: two-person, protected tag, provenance | Release role | SSDF PS.2; SLSA v1.2 |
 
-The process already asks for most of the specification side: a mandatory `Security Considerations` section, a `Test Plan`, invariants per ledger entry, freeze and pseudo-account rules ([XLS-0001](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md)). What it does not ask for is a standard of sufficiency, a named adversary, a test that tries to break the change, or anything at all at the point of shipping. The gap is not documentation. It is the last mile.
+The process already asks for most of the specification side: a mandatory `Security Considerations` section, a `Test Plan`, invariants per ledger entry, freeze and pseudo-account rules ([XLS-0001](https://github.com/XRPLF/XRPL-Standards/blob/master/XLS-0001-xls-process/README.md)). What it does not ask for is a standard of sufficiency, a named adversary, a test that tries to break the amendment, or anything at all at the point of shipping. The gap is not documentation, it is the last mile.
 
-One ordering rule spans amendments, because they form a graph: while a patch that changes a parent's behaviour is unmerged or unvoted, the parent cannot hold or enter a countdown. The lending fixes activated while the amendments they fix never did.
+**One ordering rule applies across amendments, because they depend on each other.** A fix is an amendment like any other. Where a fix changes how an existing amendment behaves, that amendment cannot begin its countdown until the fix has merged and been voted through. The lending fixes (`fixCleanup3_1_3` to `fixCleanup3_4_0`, patch documents under [XLS-0066](XLS-0066-secure-dev.md)) shipped in releases 3.1.3 through 3.4.0 while `LendingProtocolV1_1`, which they repair, had not activated.
 
 ---
 
-## 6. Three tiers
+## 6. Three tiers, by blast radius
 
-The ledger is one system carrying one aggregate risk: an insurer's policyholder is a bank's counterparty, and both settle on the same ledger. The tier therefore follows the change, not the reader. There is no sector gradient and no operator-specific variant.
+A tier says how far a fault in the amendment could spread if it is wrong, not how much work went into it. The classification follows the code surface the amendment touches, because that is what can be read before activation: a serialisation fault can corrupt ledger state, a consensus fault can split the network, a field-validation fault can reject payments. So the tiering follows the amendment, not the reader. There is one ledger and one risk: every participant settles in the same place, and an insurer's policyholder is a bank's counterparty. No sector gradient, no operator-specific variant.
 
-| Tier | Applies to | Manifest adds |
+| Tier | Amendments touching | Manifest adds |
 |---|---|---|
 | **P1** | every release | conformance statement, signatories, known defects, rollback position |
 | **P2** | protocol fields, serialisation, ledger state, security-affecting fix amendments | + threat model, adversarial results, testnet summary, waivers |
 | **P3** | consensus, cryptography, signing, activation | + independent review attestation, residual risk accepted by name, provenance |
 
-**Declared by the publisher, challenged by anyone.** The tier is stated in the manifest and the release note. Any trusted validator may demand a higher one for a named amendment, on the record; if it is not met, they withhold. No body decides this, and no roster records who may ask.
+**Declared by the publisher, challenged by any operator.** The tier is stated in the manifest and the release note. Any trusted validator may demand a higher one for a named amendment, on the record; if it is not met, they withhold. No body decides this, and no roster records who may ask.
 
 **A partial tier is a waiver, not a variation** — owner, expiry, public.
 
@@ -121,7 +121,7 @@ The ledger is one system carrying one aggregate risk: an insurer's policyholder 
 
 ## 7. How it is enforced
 
-No protocol change, no accreditation body, no new signer. The manifest is published by whoever ships the build and judged by the trusted validators on each operator's UNL, one account at a time. What gives that force is arithmetic.
+No amendment, no change to `xrpld`, no accreditation body, no new signer. The manifest is published by whoever ships the build and judged by the trusted validators on each operator's UNL, one account at a time. What gives that force is arithmetic.
 
 ```
   trusted set: 35 validators        activation needs  >80%  =  29 yes
@@ -144,9 +144,9 @@ flowchart TD
   N --> B["Support stays at or below 28/35<br/>amendment does not activate"]
 ```
 
-**A yes is a change advisory decision, not a vote of confidence.** A change advisory board does not redo the work: it checks the pack against entry criteria published in advance, and records its acceptance of residual risk. Two tests — conformance against a published list, and willingness to carry what remains. Where no pack exists, confidence in the team is the only thing a yes can mean, which is what most votes mean today.
+**A yes attests conformance, it does not endorse the author.** The validator does not redo the work. It checks the pack against criteria published in advance, and records that it is willing to carry what the pack leaves unresolved. Two tests follow: does the pack conform to a published list, and am I willing to carry what remains. Where no pack exists, confidence in the team is the only thing a yes can mean, which is what most votes mean today.
 
-**The duty is owed by all thirty-five**, not by the ones who feel strongly. Five obligations, none needing anyone's consent:
+**The duty is owed by all thirty-five: check the evidence before voting yes.** It is owed to everyone who holds or settles on the ledger, not to the publisher, because each validator's yes counts towards activation for the whole network. A yes given without checking is not a private choice; it moves every operator closer to a rule nobody examined. Five obligations, none needing anyone's consent:
 
 - Vote on the manifest, not the publisher.
 - Record the basis: version, digest, date, in public.
@@ -154,13 +154,13 @@ flowchart TD
 - Keep an exception route for security fixes, agreed in advance.
 - Report the omission: a release without a manifest is a public finding with a date.
 
-**Legitimacy is procedural, not electoral.** Criteria published before the first release they apply to, applied equally to every publisher, decisions attributable. Whoever withholds is exercising a protocol right if those three hold; if they do not, the same act is an oligarchy with a veto.
+**Legitimacy comes from the procedure, not the headcount.** Three conditions do the work: the criteria are published before the release they apply to, they apply to every publisher equally, and each decision records its reason. With all three, a validator withholding its vote is exercising a right the protocol already gives it. Without them, the same act is a small group holding an arbitrary veto.
 
 ---
 
-## 8. What this does not fix
+## 8. What this proposal does not fix
 
-- **It concentrates the decision in the publisher.** Nothing physically stops a release going out without its manifest; what changes is that the omission is public, dated and attributable.
+- **It concentrates the decision on the publisher.** Only the publisher can produce the manifest, and a validator can only judge what appears in it. Nothing compels a release to carry one; what changes is that skipping it becomes a public, dated, attributable act rather than an invisible one.
 - **It does not make anyone read.** It makes the evidence available and the omission visible.
 - **The veto is symmetric.** The same arithmetic blocks a legitimate fix, which is what the exception route is for.
 - **It does not cover the UNL.** Whose votes count is decided by list publication, outside this framework.
@@ -169,9 +169,11 @@ flowchart TD
 
 ## 9. How it gets adopted
 
-1. **P1 against the next release.** No one's permission needed: publish conformance, signatories, known defects and rollback position, and ask operators to assert against it. This is the "clear adoption" that XLS-0001 requires of an Ecosystem XLS before `Final`.
-2. **An Ecosystem XLS for the tiers.** One document, three profiles, taken to the idea stage so all thirty-five can shape it. Until adopted, operators apply a published draft by version and say so — which is what makes withholding legitimate in the interim.
-3. **P2 as the default for consensus changes.** The argument is then one amendment at a time, against an agreed scale, in public.
+**Step 1. Produce a P1 manifest for the next release.** No one's permission needed: publish conformance, signatories, known defects and rollback position, and ask operators to assert against it. This is the "clear adoption" that XLS-0001 requires of an Ecosystem XLS before `Final`.
+
+**Step 2. Propose and adopt an Ecosystem XLS covering the three tiers.** One document, three profiles, taken to the idea stage so all thirty-five can shape it. Until adopted, operators apply a published draft by version and say so, which is what makes withholding legitimate in the interim.
+
+**Step 3. Make P2 manifests the default for consensus amendments.** The argument is then one amendment at a time, against an agreed scale, in public.
 
 Where an adopted XLS differs from this document, the XLS governs. This argues for a standard; it does not outrank one.
 
